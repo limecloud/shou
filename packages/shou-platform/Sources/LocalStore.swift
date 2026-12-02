@@ -127,7 +127,8 @@ public final class LocalRecordStore: RecordStore, @unchecked Sendable {
         let dir=try self.collection(collection); defer { close(dir) }
         let suffix=collection == "storage-catalogs" ? ".sqlite" : ".json"
         return try SecurePaths.names(dir).filter { $0.hasSuffix(suffix) && !$0.hasPrefix(".") }.compactMap { name in
-            try recordMetadata(collection, id: String(name.dropLast(suffix.count)))
+            try Task.checkCancellation()
+            return try recordMetadata(collection, id: String(name.dropLast(suffix.count)), directory: dir)
         }
     }
     public func boundedRecords(_ collection: String, limit: Int) throws -> (records: [StoredRecord], truncated: Bool) {
@@ -138,16 +139,19 @@ public final class LocalRecordStore: RecordStore, @unchecked Sendable {
         var records=[StoredRecord]()
         for name in listing.names where name.hasSuffix(suffix) && !name.hasPrefix(".") {
             if Task.isCancelled { throw ShouError("cancelled", "Analysis comparison stopped.") }
-            if let record=try recordMetadata(collection, id: String(name.dropLast(suffix.count))) { records.append(record) }
+            if let record=try recordMetadata(collection, id: String(name.dropLast(suffix.count)), directory: dir) { records.append(record) }
         }
         return (records, listing.truncated)
     }
     public func recordMetadata(_ collection: String, id: String) throws -> StoredRecord? {
+        let dir=try self.collection(collection); defer { close(dir) }
+        return try recordMetadata(collection, id: id, directory: dir)
+    }
+    private func recordMetadata(_ collection: String, id: String, directory: Int32) throws -> StoredRecord? {
             try validate(id)
-            let dir=try self.collection(collection); defer { close(dir) }
             let name=id + (collection == "storage-catalogs" ? ".sqlite" : ".json")
             var info=stat()
-            if fstatat(dir, name, &info, AT_SYMLINK_NOFOLLOW) != 0 {
+            if fstatat(directory, name, &info, AT_SYMLINK_NOFOLLOW) != 0 {
                 if errno == ENOENT { return nil }
                 throw SecurePaths.failure("Inspect record metadata", path: id)
             }

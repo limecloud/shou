@@ -4,7 +4,7 @@ import PackageDescription
 var dependencies: [Package.Dependency] = [
     .package(url: "https://github.com/teunlao/swift-ai-sdk", exact: "0.20.0")
 ]
-let platformDependencies: [Target.Dependency] = ["ShouCore", "ShouAgentSupport", .target(name: "CShouMacLegacy", condition: .when(platforms: [.macOS]))]
+let platformDependencies: [Target.Dependency] = ["ShouCore", "ShouAgentSupport", .target(name: "CSQLite", condition: .when(platforms: [.macOS])), .target(name: "CShouMacLegacy", condition: .when(platforms: [.macOS]))]
 let sqlitePath = "packages/sqlite"
 let sqlitePackageConfig: String? = "sqlite3"
 var products: [Product] = [

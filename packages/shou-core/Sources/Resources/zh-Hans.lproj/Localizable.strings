@@ -30,6 +30,7 @@
 "%lld matching records" = "%lld 条匹配记录";
 "%lld matching · %lld protected · %lld outside conditions" = "%lld 项符合条件，%lld 项受保护，%lld 项条件不符";
 "%lld matching, %lld protected, %lld outside conditions" = "%lld 项符合条件，%lld 项受保护，%lld 项条件不符";
+"%lld of %lld Docker objects removed" = "已移除 %lld / %lld 个 Docker 对象";
 "%lld of %lld applications checked" = "已检查 %lld / %lld 个应用";
 "%lld of %lld items completed" = "已完成 %lld / %lld 项";
 "%lld of %lld items processed" = "已处理 %lld / %lld 项";
@@ -167,6 +168,8 @@
 "Allocated" = "分配空间";
 "Allocated estimate" = "分配容量估计";
 "Allocated sizes are estimates. Hard-link attribution, shared blocks and sparse files can affect changes; these values are not reclaimable space. An item seen in only one analysis is not proof of creation or deletion." = "分配容量为估算值。硬链接归属、共享块和稀疏文件可能影响差值；这些数值不代表可释放空间。仅在一次分析中出现不证明项目被创建或删除。";
+"Allocated space after compaction" = "压缩后实际占用";
+"Allocated space before compaction" = "压缩前实际占用";
 "Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access." = "在“完全磁盘访问”中允许 Shou，然后重新检查应用。文件访问权限也可能造成限制。";
 "Allow access to application caches that macOS protects." = "允许访问受 macOS 保护的应用缓存。";
 "Allow selecting personal app data" = "允许选择应用个人数据";
@@ -235,6 +238,7 @@
 "Application parent is outside supported installation directories." = "应用父目录不在支持的安装范围内。";
 "Application plan expired or has an invalid selection; preview again." = "卸载计划已过期或选择无效，请重新预览。";
 "Application processes and helpers could not be verified." = "无法验证应用进程与辅助程序。";
+"Application quit results" = "应用退出结果";
 "Application registrations could not be loaded. Try refreshing the list." = "无法加载应用注册记录，请刷新重试。";
 "Application removal requires a local installation directory." = "应用卸载需要本机安装目录。";
 "Application review stopped." = "应用审阅已停止。";
@@ -413,11 +417,13 @@
 "Check installed versions again before another upgrade." = "再次升级前，请重新检查已安装版本。";
 "Check startup definitions" = "检查启动项配置";
 "Check that the home volume is available, then run diagnostics again." = "请检查用户目录所在磁盘是否可用，然后重新诊断。";
+"Check the SQLite database again before compacting it." = "请重新检查数据库后再压缩。";
 "Check the database name, account, character set and selected instance." = "请检查数据库名称、账号、字符集和所选实例。";
 "Check the official WinGet catalog, review exact versions, then update the applications you select." = "检查 WinGet 官方目录，审阅具体版本后，更新你选择的应用。";
 "Check the relative path, project markers and discovery depth. Conditions and protections still apply." = "请核对相对路径、项目标记和发现深度；条件与保护仍然生效。";
 "Check the selected location and relative paths. A rule's location reference can be registered only once." = "请检查所选位置和相对路径。同一个规则位置引用只能登记一次。";
 "Checking Docker storage…" = "正在检查 Docker 存储…";
+"Checking SQLite storage…" = "正在检查 SQLite 存储…";
 "Checking Service…" = "正在检查服务…";
 "Checking a rule suggestion…" = "正在检查规则建议…";
 "Checking disk access…" = "正在检查磁盘访问权限…";
@@ -428,6 +434,7 @@
 "Checking selected files…" = "正在核验所选文件…";
 "Checking selected items…" = "正在检查所选项…";
 "Checking system facts…" = "正在检查系统信息…";
+"Checking the virtual disk…" = "正在核验虚拟磁盘…";
 "Checking tool-managed storage…" = "正在检查工具管理的空间…";
 "Checks current-user Desktop and Start Menu shortcuts with plain local targets. Other shortcut types are kept." = "检查当前用户桌面和开始菜单中指向本地程序的普通快捷方式，保留其他类型。";
 "Checks formulae.brew.sh for this app only. Nothing is installed and your application list is not uploaded." = "仅向 formulae.brew.sh 查询此应用，不安装任何内容，也不上传应用列表。";
@@ -492,6 +499,7 @@
 "Clean & Free Space" = "清理并释放空间";
 "Clean Docker objects and reclaim virtual disk space through the owning backend." = "通过 Docker 专项清理容器数据，并由对应后端归还虚拟磁盘空间。";
 "Clean Permanently" = "永久清理";
+"Clean Permanently and Reclaim Space" = "永久清理并回收空间";
 "Clean Permanently…" = "永久清理…";
 "Clean Recommended" = "清理推荐项目";
 "Clean Records" = "清理记录";
@@ -563,6 +571,10 @@
 "Common app scan complete" = "软件与已登记项目扫描完成";
 "Common locations are found automatically. Extra folders only need to be included once." = "常用位置自动发现，其他文件夹只需包含一次，以后会一起扫描。";
 "Common locations are found automatically. No project setup needed." = "自动发现常用位置，无需逐个添加项目。";
+"Compact Database" = "压缩数据库";
+"Compacting SQLite database…" = "正在压缩 SQLite 数据库…";
+"Compaction could change internal row IDs or affect virtual tables." = "压缩可能改变内部行 ID 或影响虚拟表，已保留此数据库。";
+"Compaction reorganizes the database and preserves its records. Quit the owning app before continuing." = "压缩会重整数据库并保留记录。请先退出使用此数据库的应用。";
 "Compare Analyses" = "比较空间分析";
 "Compare Analyses…" = "比较空间分析…";
 "Comparing analyses…" = "正在比较分析…";
@@ -630,6 +642,7 @@
 "Cookies · may sign you out" = "Cookie，可能退出登录";
 "Cookies, may sign you out" = "Cookie，可能退出登录";
 "Copied" = "已复制";
+"Copy AI Cleanup Prompt" = "复制 AI 清理提示词";
 "Copy Path" = "复制路径";
 "Copy Report" = "复制报告";
 "Copy Request" = "复制请求";
@@ -640,10 +653,12 @@
 "Cost unavailable without your provider's actual rates." = "未配置服务商实际单价，无法计算费用。";
 "Could not check for updates. Check your connection and try again." = "无法检查更新，请检查网络连接后重试。";
 "Could not copy analysis." = "无法复制分析结果。";
+"Could not copy the Docker cleanup prompt." = "无法复制 Docker 清理提示词。";
 "Could not inspect" = "无法检查";
 "Could not open this location." = "无法打开此位置。";
 "Could not save the API key in Keychain." = "无法将 API 密钥存入钥匙串。";
 "Could not verify" = "无法核验";
+"Could not verify that the app quit. Quit it manually and scan again." = "无法确认应用已退出。请手动退出后重新扫描。";
 "Counter unavailable or source changed." = "计数器不可用或来源已改变。";
 "Coverage Issues" = "覆盖范围问题";
 "Create Database" = "创建数据库";
@@ -705,10 +720,12 @@
 "Delete Configuration…" = "删除配置…";
 "Delete Permanently" = "永久删除";
 "Delete Permanently…" = "永久删除…";
+"Delete finished cleanup records together with their file lists." = "清理已完成的操作记录及其文件清单。";
 "Delete reviewed records" = "删除已审阅记录";
 "Delete these items permanently?" = "永久删除这些项目？";
 "Deleted Configurations" = "已删除配置";
 "Delete…" = "删除…";
+"Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results." = "删除索引时会一并清理对应的扫描记录。重新扫描后可继续查看空间占用。";
 "Deno dependency cache" = "Deno 依赖缓存";
 "Dependencies" = "依赖文件";
 "Dependency" = "依赖";
@@ -829,6 +846,7 @@
 "Estimated Removal" = "预计移除数据";
 "Estimated Size" = "估算大小";
 "Estimated Space to Free" = "预计可释放";
+"Estimated unused pages" = "空闲页估算";
 "Every cleanup, accounted for." = "每次整理，都有记录。";
 "Evidence" = "判断依据";
 "Evidence supports draft review" = "证据支持进入草稿审阅";
@@ -897,6 +915,7 @@
 "Find your project outputs" = "查找项目产物";
 "Finding scan locations…" = "正在查找扫描位置…";
 "Finish Setup…" = "完善设置…";
+"Finished Cleanup History" = "已完成的清理历史";
 "Finishing cleanup…" = "正在整理清理结果…";
 "Firefox caches" = "Firefox 缓存";
 "Firefox profile caches" = "Firefox 配置文件 缓存";
@@ -1071,6 +1090,7 @@
 "Installer result: succeeded." = "安装程序结果：成功。";
 "Installer result: unknown." = "安装程序结果：未知。";
 "Installers may request administrator approval, close applications, or change their data. Shou does not restart Windows or restore an upgrade." = "安装程序可能请求管理员授权、关闭应用或更改应用数据。Shou 不会自动重启 Windows，也无法恢复升级前的版本。";
+"Installing %@ with Homebrew…" = "正在通过 Homebrew 安装 %@…";
 "Instance Groups" = "实例组";
 "Instance Name" = "实例名称";
 "Instance name updated. Database files were preserved; no server was started." = "实例名称已更新。数据库文件已保留，未启动服务器。";
@@ -1737,7 +1757,9 @@
 "Recent resource trend" = "近期资源趋势";
 "Recently created" = "近期创建";
 "Reclaim Disk Space" = "回收磁盘空间";
+"Reclaim virtual disk space" = "回收虚拟磁盘空间";
 "Reclaim virtual disk space after cleanup" = "清理后回收虚拟磁盘空间";
+"Reclaiming virtual disk space…" = "正在回收虚拟磁盘空间…";
 "Recommended" = "推荐";
 "Reconnect to the selected MySQL instance before continuing." = "请重新连接所选 MySQL 实例后继续。";
 "Record does not exist." = "记录不存在。";
@@ -1791,6 +1813,7 @@
 "Remove startup items…" = "移除启动项…";
 "Remove this configuration from available choices. Saved investigations and their keys are retained. You can restore it from Deleted Configurations." = "从可用配置中移除此方案，保留已保存的调查及其密钥。之后可在“已删除配置”中恢复。";
 "Remove this location and its rule settings? Files and imported rules are kept." = "是否移除此位置及其规则设置？文件和已导入的规则会保留。";
+"Removing Docker objects…" = "正在移除 Docker 对象…";
 "Removing a stopped container permanently deletes its writable files. Its volumes are kept." = "删除停止的容器会永久删除其可写文件，关联卷保留。";
 "Removing this protection requires a new scan before cleanup can be reviewed." = "移除此保护后，需要重新扫描才能审阅清理项目。";
 "Report" = "报告";
@@ -1852,7 +1875,9 @@
 "Review Password Change" = "审阅密码修改";
 "Review Permanent Deletion…" = "审阅永久删除…";
 "Review Rebuild Evidence with Jev" = "使用 Jev 复核重建证据";
+"Review Record Cleanup…" = "审阅记录清理…";
 "Review Rules" = "审阅规则";
+"Review SQLite Storage…" = "检查 SQLite 存储…";
 "Review Selected Items" = "审阅所选项目";
 "Review Selected Updates…" = "审阅所选更新…";
 "Review Shou's scan data and finished history before cleaning them." = "从 Shou 存储审阅并清理扫描数据和已完成的历史记录。";
@@ -1895,6 +1920,7 @@
 "Review the installer data changes before preparing an uninstall plan." = "请先审阅安装程序对数据的影响，再创建卸载计划。";
 "Review the package manager before retrying." = "请先检查包管理器的状态，再决定是否重试。";
 "Review the project cache contents and stop Python, test and analysis tasks first. Tracked files, credentials and source remain protected." = "请检查项目缓存内容，并先停止 Python、测试与分析任务。版本控制中的文件、凭据和源码会受到保护。";
+"Review the selected records before removing them." = "请先审阅本次要删除的记录。";
 "Review the tool's current state before trying again. The previous operation may have changed data." = "请先检查工具当前状态，再重试。上次操作可能已更改部分数据。";
 "Review these software upgrades" = "审阅本次软件升级";
 "Review this project's .cache contents and stop Node.js tasks first. Tracked files, credentials and source remain protected; preserve locally generated data that cannot be rebuilt." = "请检查此项目的 .cache 内容，并先停止 Node.js 任务。版本控制中的文件、凭据和源码会受到保护；请保留无法重新生成的本地数据。";
@@ -1940,6 +1966,11 @@
 "Rust offline documentation" = "Rust 离线文档";
 "SQL backups written. Restore has not been tested." = "已写入 SQL 备份，尚未验证恢复。";
 "SQL exports failed. Incomplete files remain marked .partial." = "SQL 导出失败，不完整文件保留 .partial 标记。";
+"SQLite Storage" = "SQLite 存储";
+"SQLite compaction needs up to twice the database size in free space." = "压缩需要最多相当于数据库大小两倍的可用空间。";
+"SQLite compaction requires a local volume." = "SQLite 压缩需要本地磁盘。";
+"SQLite could not complete the requested operation." = "SQLite 未能完成本次操作。";
+"SQLite maintenance requires one ordinary, unlinked file." = "SQLite 维护需要单个无硬链接的普通文件。";
 "Safari caches" = "Safari 缓存";
 "Sampling failed; showing the last observation." = "采样失败，正在显示上次观察结果。";
 "Save" = "保存";
@@ -2409,6 +2440,7 @@
 "The Git ownership marker cannot be safely inspected." = "无法安全检查 Git 仓库标记。";
 "The IDE rebuilds indexes and generated caches when needed." = "IDE 会按需重建索引与生成缓存。";
 "The MySQL operation could not be verified. Check the selected instance and its permissions." = "无法核验 MySQL 操作，请检查所选实例及账号权限。";
+"The SQLite database changed. Check it again." = "SQLite 数据库已变化，请重新检查。";
 "The Skill contains an oversized file." = "Skill 中的文件超过大小上限。";
 "The Skill or destination changed. Review the export again." = "Skill 或导出位置已变化，请重新审阅导出。";
 "The Skill or destination changed. Review the installation again." = "Skill 或安装位置已变化，请重新审阅安装。";
@@ -2430,6 +2462,7 @@
 "The catalog identity or availability could not be verified." = "无法核验目录身份或可用状态。";
 "The configuration changed or could not be saved. Reload the file before trying again." = "配置已变化或无法保存，请重新读取文件。";
 "The configuration file could not be read. Select its exact path or check access permissions." = "无法读取配置文件，请选择文件或检查访问权限。";
+"The database has no unused SQLite pages to reclaim." = "当前没有可回收的 SQLite 空闲页。";
 "The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion." = "决策服务接收限定范围的相对元数据和保留回答。优先本地处理，仅在需要开放式理解时升级到主模型。两种服务均不能授权删除。";
 "The decision service is off. The main model handles this configuration directly." = "决策服务已关闭，当前配置由主模型直接处理。";
 "The developer tool catalog could not be loaded." = "无法加载工具目录。";
@@ -2557,6 +2590,7 @@
 "Thermals & Fans" = "温度与风扇";
 "These files will be permanently removed. This action cannot be undone." = "这些文件将永久移除，此操作无法撤销。";
 "These observations describe this check only. Unknown outcomes stay blocked; review History before any confirmed action." = "结果仅反映本次核验。不确定的操作仍被阻止，后续操作须在历史中单独审阅并确认。";
+"This SQLite database is protected." = "此 SQLite 数据库受保护。";
 "This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once." = "此操作影响当前选中的数据库。多个 SQL 步骤不构成事务，失败时可能已有部分变更。请求两分钟内有效，仅使用一次。";
 "This analysis cannot be compared. Run two new space analyses of the same folder." = "此分析无法比较，请对同一文件夹重新完成两次空间分析。";
 "This application cannot be safely removed. Review its component details." = "无法安全移除此应用，请查看组件详情。";
@@ -2570,7 +2604,10 @@
 "This changes the current user's launchd override for %@. Existing processes are not terminated." = "这会修改当前用户对 %@ 的 launchd 覆盖设置，不会终止已经运行的进程。";
 "This cleanup directory is already completely measured." = "此清理目录已完整扫描。";
 "This configuration is read-only." = "此配置为只读。";
+"This database is busy. Quit its application and check again." = "数据库正在使用。请退出所属应用后重新检查。";
+"This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date." = "数据库使用 WAL 或存在 SQLite 日志文件。当前估算仅来自主文件，暂不可压缩。";
 "This directory still exceeds the scan limit." = "此目录仍超出扫描限制。";
+"This file is not a supported SQLite database." = "无法识别为受支持的 SQLite 数据库。";
 "This file is read-only. Shou will not change its ownership or permissions." = "此文件为只读，Shou 不会更改其所有者或权限。";
 "This folder contains entries on another volume." = "此文件夹包含位于其他卷的条目。";
 "This folder contains excluded content." = "此文件夹包含已排除的内容。";
@@ -2673,6 +2710,7 @@
 "Uninstall plan saved. Execution is not available yet." = "卸载计划已保存，执行功能尚未开放。";
 "Uninstall plan saved. Review and confirm this installation before it expires." = "卸载计划已保存。请在计划到期前审阅并确认此安装。";
 "Uninstall was not confirmed. Review this installation again to prepare a new plan." = "尚未确认卸载。请重新审阅此安装并准备新计划。";
+"Uninstalling %@ with Homebrew…" = "正在通过 Homebrew 卸载 %@…";
 "Unity Hub caches" = "Unity Hub 缓存";
 "Unix Socket" = "Unix Socket";
 "Unknown" = "未知";

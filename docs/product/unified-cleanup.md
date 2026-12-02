@@ -235,7 +235,7 @@ sequenceDiagram
 
 ## Applications using cleanup files
 
-macOS marks running applications beside affected rules and displays an inline list above results. No application is selected by default. Quit Selected Apps & Refresh creates a fresh exact-identity Core plan and requests a normal exit through Platform. Users save work first; refusal or timeout keeps related items blocked. Only affected roots are rescanned, selections use fresh evidence, deletion never resumes automatically, and no additional cleanup confirmation is introduced.
+macOS marks running applications beside affected rules and displays an inline list above results. No application is selected by default. Quit Selected Apps & Refresh verifies exact application identities, requests normal exit, then refreshes affected roots and selection evidence. Refused, timed-out and unverifiable exits are reported per app in the panel. Cleanup eligibility depends on the refreshed activity and scope checks, and users initiate deletion separately.
 
 Windows has an independent Core closing port and bounded Platform Restart Manager discovery for files in the current candidates. It does not infer ownership from process names. Normal-close implementation verifies PID, start time, executable, user, session and non-elevated state. Its independent public closing gate remains closed pending native acceptance; the UI lists identified users with manual-quit and rescan guidance. Services, windowless processes and unverifiable users remain incomplete observations. This does not grant cleanup authority.
 

@@ -154,6 +154,11 @@
     "resource_id": "s995561eb2d74030a8d16c6ce",
     "text": "%lld 项符合条件，%lld 项受保护，%lld 项条件不符"
   },
+  "%lld of %lld Docker objects removed": {
+    "format": "已移除 {0} / {1} 个 Docker 对象",
+    "resource_id": "s54a06290b50e13a46df243a0",
+    "text": "已移除 %lld / %lld 个 Docker 对象"
+  },
   "%lld of %lld applications checked": {
     "format": "已检查 {0} / {1} 个应用",
     "resource_id": "sa27e3ae01c93934682ebc6c7",
@@ -839,6 +844,16 @@
     "resource_id": "sa5c1b673e858430fe643981f",
     "text": "分配容量为估算值。硬链接归属、共享块和稀疏文件可能影响差值；这些数值不代表可释放空间。仅在一次分析中出现不证明项目被创建或删除。"
   },
+  "Allocated space after compaction": {
+    "format": "压缩后实际占用",
+    "resource_id": "s9837b86b9e7539bc54d0828a",
+    "text": "压缩后实际占用"
+  },
+  "Allocated space before compaction": {
+    "format": "压缩前实际占用",
+    "resource_id": "s783d8941b49fd87642152c01",
+    "text": "压缩前实际占用"
+  },
   "Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access.": {
     "format": "在“完全磁盘访问”中允许 Shou，然后重新检查应用。文件访问权限也可能造成限制。",
     "resource_id": "sca2950310f3b8a3e48c3c90e",
@@ -1178,6 +1193,11 @@
     "format": "无法验证应用进程与辅助程序。",
     "resource_id": "s7a99302927db852c83229ba4",
     "text": "无法验证应用进程与辅助程序。"
+  },
+  "Application quit results": {
+    "format": "应用退出结果",
+    "resource_id": "s9d71b760f00d8e235eb1e724",
+    "text": "应用退出结果"
   },
   "Application registrations could not be loaded. Try refreshing the list.": {
     "format": "无法加载应用注册记录，请刷新重试。",
@@ -2069,6 +2089,11 @@
     "resource_id": "s75e4d1797214185a4b0a4908",
     "text": "请检查用户目录所在磁盘是否可用，然后重新诊断。"
   },
+  "Check the SQLite database again before compacting it.": {
+    "format": "请重新检查数据库后再压缩。",
+    "resource_id": "s4d5bc4c81a155f69ad84286b",
+    "text": "请重新检查数据库后再压缩。"
+  },
   "Check the database name, account, character set and selected instance.": {
     "format": "请检查数据库名称、账号、字符集和所选实例。",
     "resource_id": "safdecda74b071d2364b68b5f",
@@ -2093,6 +2118,11 @@
     "format": "正在检查 Docker 存储…",
     "resource_id": "s27567d52078d85b4115d289c",
     "text": "正在检查 Docker 存储…"
+  },
+  "Checking SQLite storage…": {
+    "format": "正在检查 SQLite 存储…",
+    "resource_id": "s5e9e765cee1cbd565b750595",
+    "text": "正在检查 SQLite 存储…"
   },
   "Checking Service…": {
     "format": "正在检查服务…",
@@ -2143,6 +2173,11 @@
     "format": "正在检查系统信息…",
     "resource_id": "s066e53fd3dbe7ac8fa446133",
     "text": "正在检查系统信息…"
+  },
+  "Checking the virtual disk…": {
+    "format": "正在核验虚拟磁盘…",
+    "resource_id": "s7fbfbb4f500518b7f81b708f",
+    "text": "正在核验虚拟磁盘…"
   },
   "Checking tool-managed storage…": {
     "format": "正在检查工具管理的空间…",
@@ -2463,6 +2498,11 @@
     "format": "永久清理",
     "resource_id": "se7e36e96a3f6361090a832a3",
     "text": "永久清理"
+  },
+  "Clean Permanently and Reclaim Space": {
+    "format": "永久清理并回收空间",
+    "resource_id": "s02b9da8b1c33e075bb65339d",
+    "text": "永久清理并回收空间"
   },
   "Clean Permanently…": {
     "format": "永久清理…",
@@ -2819,6 +2859,26 @@
     "resource_id": "sc14da4f8739ec93153debea1",
     "text": "自动发现常用位置，无需逐个添加项目。"
   },
+  "Compact Database": {
+    "format": "压缩数据库",
+    "resource_id": "s5310fb94447ac3020a6203fd",
+    "text": "压缩数据库"
+  },
+  "Compacting SQLite database…": {
+    "format": "正在压缩 SQLite 数据库…",
+    "resource_id": "s505303080671afef1a1702bf",
+    "text": "正在压缩 SQLite 数据库…"
+  },
+  "Compaction could change internal row IDs or affect virtual tables.": {
+    "format": "压缩可能改变内部行 ID 或影响虚拟表，已保留此数据库。",
+    "resource_id": "sf54496dba2a938656ebb62cc",
+    "text": "压缩可能改变内部行 ID 或影响虚拟表，已保留此数据库。"
+  },
+  "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing.": {
+    "format": "压缩会重整数据库并保留记录。请先退出使用此数据库的应用。",
+    "resource_id": "s79e3a368adbdd3783f6f5f40",
+    "text": "压缩会重整数据库并保留记录。请先退出使用此数据库的应用。"
+  },
   "Compare Analyses": {
     "format": "比较空间分析",
     "resource_id": "s1774b1a3bf4e551817ed20ee",
@@ -3154,6 +3214,11 @@
     "resource_id": "s8d525e5f158b9afe05f3122a",
     "text": "已复制"
   },
+  "Copy AI Cleanup Prompt": {
+    "format": "复制 AI 清理提示词",
+    "resource_id": "s115b90d274982ededd7f8c21",
+    "text": "复制 AI 清理提示词"
+  },
   "Copy Path": {
     "format": "复制路径",
     "resource_id": "s0e0269180969ded37668c242",
@@ -3204,6 +3269,11 @@
     "resource_id": "sc1ae3d9cbdb129d9fc30dcd4",
     "text": "无法复制分析结果。"
   },
+  "Could not copy the Docker cleanup prompt.": {
+    "format": "无法复制 Docker 清理提示词。",
+    "resource_id": "saef19eebfe6420a142d06d63",
+    "text": "无法复制 Docker 清理提示词。"
+  },
   "Could not inspect": {
     "format": "无法检查",
     "resource_id": "sdb56d9bff47abb86661194c8",
@@ -3223,6 +3293,11 @@
     "format": "无法核验",
     "resource_id": "s236f6cf769120523d8d8b426",
     "text": "无法核验"
+  },
+  "Could not verify that the app quit. Quit it manually and scan again.": {
+    "format": "无法确认应用已退出。请手动退出后重新扫描。",
+    "resource_id": "s0023af7569190c695b48bd8a",
+    "text": "无法确认应用已退出。请手动退出后重新扫描。"
   },
   "Counter unavailable or source changed.": {
     "format": "计数器不可用或来源已改变。",
@@ -3529,6 +3604,11 @@
     "resource_id": "s963f33bca2cb22cee1cb54cf",
     "text": "永久删除…"
   },
+  "Delete finished cleanup records together with their file lists.": {
+    "format": "清理已完成的操作记录及其文件清单。",
+    "resource_id": "s2dd7e12180cb6dcf5f41d504",
+    "text": "清理已完成的操作记录及其文件清单。"
+  },
   "Delete reviewed records": {
     "format": "删除已审阅记录",
     "resource_id": "s1d0725f13210c10bffba0e77",
@@ -3548,6 +3628,11 @@
     "format": "删除…",
     "resource_id": "s9ce78fe395f3890fdd15e846",
     "text": "删除…"
+  },
+  "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results.": {
+    "format": "删除索引时会一并清理对应的扫描记录。重新扫描后可继续查看空间占用。",
+    "resource_id": "s891d5a242dcc4a629d15cb09",
+    "text": "删除索引时会一并清理对应的扫描记录。重新扫描后可继续查看空间占用。"
   },
   "Deno dependency cache": {
     "format": "Deno 依赖缓存",
@@ -4149,6 +4234,11 @@
     "resource_id": "sec19b7317b8d861407a8c9e4",
     "text": "预计可释放"
   },
+  "Estimated unused pages": {
+    "format": "空闲页估算",
+    "resource_id": "sed8469895b968b502c46e5e3",
+    "text": "空闲页估算"
+  },
   "Every cleanup, accounted for.": {
     "format": "每次整理，都有记录。",
     "resource_id": "sc86b3ce106b33e99c5c6c10d",
@@ -4488,6 +4578,11 @@
     "format": "完善设置…",
     "resource_id": "s713c59c45f9529177bff6f5c",
     "text": "完善设置…"
+  },
+  "Finished Cleanup History": {
+    "format": "已完成的清理历史",
+    "resource_id": "sdc83c2d83dcd0763b18c8c3d",
+    "text": "已完成的清理历史"
   },
   "Finishing cleanup…": {
     "format": "正在整理清理结果…",
@@ -5358,6 +5453,11 @@
     "format": "安装程序可能请求管理员授权、关闭应用或更改应用数据。Shou 不会自动重启 Windows，也无法恢复升级前的版本。",
     "resource_id": "s049586c375bf3e3ee60e225d",
     "text": "安装程序可能请求管理员授权、关闭应用或更改应用数据。Shou 不会自动重启 Windows，也无法恢复升级前的版本。"
+  },
+  "Installing %@ with Homebrew…": {
+    "format": "正在通过 Homebrew 安装 {0}…",
+    "resource_id": "s73a1caf3a7414648f62acb98",
+    "text": "正在通过 Homebrew 安装 %@…"
   },
   "Instance Groups": {
     "format": "实例组",
@@ -8689,10 +8789,20 @@
     "resource_id": "sbb1e529fa4a4ae97ebdb37ac",
     "text": "回收磁盘空间"
   },
+  "Reclaim virtual disk space": {
+    "format": "回收虚拟磁盘空间",
+    "resource_id": "sa263856f72e76e9a995479f4",
+    "text": "回收虚拟磁盘空间"
+  },
   "Reclaim virtual disk space after cleanup": {
     "format": "清理后回收虚拟磁盘空间",
     "resource_id": "s116a8fba4652545e8ede2df8",
     "text": "清理后回收虚拟磁盘空间"
+  },
+  "Reclaiming virtual disk space…": {
+    "format": "正在回收虚拟磁盘空间…",
+    "resource_id": "sc09ae3f9606043c329e83905",
+    "text": "正在回收虚拟磁盘空间…"
   },
   "Recommended": {
     "format": "推荐",
@@ -8958,6 +9068,11 @@
     "format": "是否移除此位置及其规则设置？文件和已导入的规则会保留。",
     "resource_id": "s3836d2eb12b64f8836600b39",
     "text": "是否移除此位置及其规则设置？文件和已导入的规则会保留。"
+  },
+  "Removing Docker objects…": {
+    "format": "正在移除 Docker 对象…",
+    "resource_id": "s6188f5e9e16823c7739dc183",
+    "text": "正在移除 Docker 对象…"
   },
   "Removing a stopped container permanently deletes its writable files. Its volumes are kept.": {
     "format": "删除停止的容器会永久删除其可写文件，关联卷保留。",
@@ -9264,10 +9379,20 @@
     "resource_id": "sb429df84ffe9cf952cc64bd6",
     "text": "使用 Jev 复核重建证据"
   },
+  "Review Record Cleanup…": {
+    "format": "审阅记录清理…",
+    "resource_id": "s69071a93556db5118ceeb9d3",
+    "text": "审阅记录清理…"
+  },
   "Review Rules": {
     "format": "审阅规则",
     "resource_id": "s7535a0a072a5803fdd959ea8",
     "text": "审阅规则"
+  },
+  "Review SQLite Storage…": {
+    "format": "检查 SQLite 存储…",
+    "resource_id": "s13c393683517ba6cc3403cc4",
+    "text": "检查 SQLite 存储…"
   },
   "Review Selected Items": {
     "format": "审阅所选项目",
@@ -9478,6 +9603,11 @@
     "format": "请检查项目缓存内容，并先停止 Python、测试与分析任务。版本控制中的文件、凭据和源码会受到保护。",
     "resource_id": "sbce1120ad74fd688c9a2a5df",
     "text": "请检查项目缓存内容，并先停止 Python、测试与分析任务。版本控制中的文件、凭据和源码会受到保护。"
+  },
+  "Review the selected records before removing them.": {
+    "format": "请先审阅本次要删除的记录。",
+    "resource_id": "s4d259fdc129d50f1971b15c7",
+    "text": "请先审阅本次要删除的记录。"
   },
   "Review the tool's current state before trying again. The previous operation may have changed data.": {
     "format": "请先检查工具当前状态，再重试。上次操作可能已更改部分数据。",
@@ -9703,6 +9833,31 @@
     "format": "SQL 导出失败，不完整文件保留 .partial 标记。",
     "resource_id": "s94ece6d750f221987384d6e2",
     "text": "SQL 导出失败，不完整文件保留 .partial 标记。"
+  },
+  "SQLite Storage": {
+    "format": "SQLite 存储",
+    "resource_id": "s2aa21392767e9af9b056da24",
+    "text": "SQLite 存储"
+  },
+  "SQLite compaction needs up to twice the database size in free space.": {
+    "format": "压缩需要最多相当于数据库大小两倍的可用空间。",
+    "resource_id": "sddb414108c27acd100e628e7",
+    "text": "压缩需要最多相当于数据库大小两倍的可用空间。"
+  },
+  "SQLite compaction requires a local volume.": {
+    "format": "SQLite 压缩需要本地磁盘。",
+    "resource_id": "sa0e0b2a22c4b82f01252d24a",
+    "text": "SQLite 压缩需要本地磁盘。"
+  },
+  "SQLite could not complete the requested operation.": {
+    "format": "SQLite 未能完成本次操作。",
+    "resource_id": "s03531f2662a6dbe1cbe09ef6",
+    "text": "SQLite 未能完成本次操作。"
+  },
+  "SQLite maintenance requires one ordinary, unlinked file.": {
+    "format": "SQLite 维护需要单个无硬链接的普通文件。",
+    "resource_id": "sb5d562d959ea108bfcd3b780",
+    "text": "SQLite 维护需要单个无硬链接的普通文件。"
   },
   "Safari caches": {
     "format": "Safari 缓存",
@@ -12049,6 +12204,11 @@
     "resource_id": "s3d34cb6bd97b71b4bfc1a108",
     "text": "无法核验 MySQL 操作，请检查所选实例及账号权限。"
   },
+  "The SQLite database changed. Check it again.": {
+    "format": "SQLite 数据库已变化，请重新检查。",
+    "resource_id": "s1d3f20d4d6baaad6a89b90df",
+    "text": "SQLite 数据库已变化，请重新检查。"
+  },
   "The Skill contains an oversized file.": {
     "format": "Skill 中的文件超过大小上限。",
     "resource_id": "s9658739be4b55982b45e8737",
@@ -12153,6 +12313,11 @@
     "format": "无法读取配置文件，请选择文件或检查访问权限。",
     "resource_id": "sed97c2e6dbe1a4205bbd930a",
     "text": "无法读取配置文件，请选择文件或检查访问权限。"
+  },
+  "The database has no unused SQLite pages to reclaim.": {
+    "format": "当前没有可回收的 SQLite 空闲页。",
+    "resource_id": "sd4e6d5ffce61730cd3f69ab7",
+    "text": "当前没有可回收的 SQLite 空闲页。"
   },
   "The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion.": {
     "format": "决策服务接收限定范围的相对元数据和保留回答。优先本地处理，仅在需要开放式理解时升级到主模型。两种服务均不能授权删除。",
@@ -12789,6 +12954,11 @@
     "resource_id": "sf370d0f6a9ea130ef5c1dccd",
     "text": "结果仅反映本次核验。不确定的操作仍被阻止，后续操作须在历史中单独审阅并确认。"
   },
+  "This SQLite database is protected.": {
+    "format": "此 SQLite 数据库受保护。",
+    "resource_id": "sc4f0af397f1422795bba3ae1",
+    "text": "此 SQLite 数据库受保护。"
+  },
   "This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once.": {
     "format": "此操作影响当前选中的数据库。多个 SQL 步骤不构成事务，失败时可能已有部分变更。请求两分钟内有效，仅使用一次。",
     "resource_id": "sd594b604267bf047da687ee8",
@@ -12854,10 +13024,25 @@
     "resource_id": "s2d908efb903f3430d601d4f3",
     "text": "此配置为只读。"
   },
+  "This database is busy. Quit its application and check again.": {
+    "format": "数据库正在使用。请退出所属应用后重新检查。",
+    "resource_id": "s3b98b1998e7c8e332445d775",
+    "text": "数据库正在使用。请退出所属应用后重新检查。"
+  },
+  "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date.": {
+    "format": "数据库使用 WAL 或存在 SQLite 日志文件。当前估算仅来自主文件，暂不可压缩。",
+    "resource_id": "s27b1026650a963df51dfb28b",
+    "text": "数据库使用 WAL 或存在 SQLite 日志文件。当前估算仅来自主文件，暂不可压缩。"
+  },
   "This directory still exceeds the scan limit.": {
     "format": "此目录仍超出扫描限制。",
     "resource_id": "sd5dc3fd03a8e2f6a52d8e9b3",
     "text": "此目录仍超出扫描限制。"
+  },
+  "This file is not a supported SQLite database.": {
+    "format": "无法识别为受支持的 SQLite 数据库。",
+    "resource_id": "sf8792e5f5ab07683fde5fcea",
+    "text": "无法识别为受支持的 SQLite 数据库。"
   },
   "This file is read-only. Shou will not change its ownership or permissions.": {
     "format": "此文件为只读，Shou 不会更改其所有者或权限。",
@@ -13368,6 +13553,11 @@
     "format": "尚未确认卸载。请重新审阅此安装并准备新计划。",
     "resource_id": "se5e2fc29514718ce5ecb606f",
     "text": "尚未确认卸载。请重新审阅此安装并准备新计划。"
+  },
+  "Uninstalling %@ with Homebrew…": {
+    "format": "正在通过 Homebrew 卸载 {0}…",
+    "resource_id": "se27dbd183f36a8abdc218993",
+    "text": "正在通过 Homebrew 卸载 %@…"
   },
   "Unity Hub caches": {
     "format": "Unity Hub 缓存",

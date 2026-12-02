@@ -3687,6 +3687,22 @@
         }
       }
     },
+    "Application quit results": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application quit results"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用退出结果"
+          }
+        }
+      }
+    },
     "Application registrations could not be loaded. Try refreshing the list.": {
       "localizations": {
         "en": {
@@ -7706,6 +7722,22 @@
         }
       }
     },
+    "Clean Permanently and Reclaim Space": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clean Permanently and Reclaim Space"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久清理并回收空间"
+          }
+        }
+      }
+    },
     "Clean Permanently…": {
       "localizations": {
         "en": {
@@ -9900,6 +9932,22 @@
         }
       }
     },
+    "Copy AI Cleanup Prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy AI Cleanup Prompt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制 AI 清理提示词"
+          }
+        }
+      }
+    },
     "Copy for AI": {
       "localizations": {
         "en": {
@@ -9960,6 +10008,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法检查更新，请检查网络连接后重试。"
+          }
+        }
+      }
+    },
+    "Could not copy the Docker cleanup prompt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not copy the Docker cleanup prompt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法复制 Docker 清理提示词。"
+          }
+        }
+      }
+    },
+    "Could not verify that the app quit. Quit it manually and scan again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not verify that the app quit. Quit it manually and scan again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认应用已退出。请手动退出后重新扫描。"
           }
         }
       }
@@ -38375,6 +38455,38 @@
         }
       }
     },
+    "Installing %@ with Homebrew…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installing %@ with Homebrew…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在通过 Homebrew 安装 %@…"
+          }
+        }
+      }
+    },
+    "Uninstalling %@ with Homebrew…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uninstalling %@ with Homebrew…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在通过 Homebrew 卸载 %@…"
+          }
+        }
+      }
+    },
     "The package manager is working. Shou will wait for its result before closing.": {
       "extractionState": "manual",
       "localizations": {
@@ -45944,6 +46056,422 @@
         }
       }
     },
+    "SQLite Storage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite Storage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite 存储"
+          }
+        }
+      }
+    },
+    "Review SQLite Storage…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review SQLite Storage…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查 SQLite 存储…"
+          }
+        }
+      }
+    },
+    "Checking SQLite storage…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking SQLite storage…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在检查 SQLite 存储…"
+          }
+        }
+      }
+    },
+    "Compacting SQLite database…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacting SQLite database…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在压缩 SQLite 数据库…"
+          }
+        }
+      }
+    },
+    "Compact Database": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact Database"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩数据库"
+          }
+        }
+      }
+    },
+    "Allocated space before compaction": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allocated space before compaction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩前实际占用"
+          }
+        }
+      }
+    },
+    "Allocated space after compaction": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allocated space after compaction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩后实际占用"
+          }
+        }
+      }
+    },
+    "Estimated unused pages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated unused pages"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空闲页估算"
+          }
+        }
+      }
+    },
+    "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩会重整数据库并保留记录。请先退出使用此数据库的应用。"
+          }
+        }
+      }
+    },
+    "Check the SQLite database again before compacting it.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the SQLite database again before compacting it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新检查数据库后再压缩。"
+          }
+        }
+      }
+    },
+    "SQLite maintenance requires one ordinary, unlinked file.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite maintenance requires one ordinary, unlinked file."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite 维护需要单个无硬链接的普通文件。"
+          }
+        }
+      }
+    },
+    "This SQLite database is protected.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This SQLite database is protected."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 SQLite 数据库受保护。"
+          }
+        }
+      }
+    },
+    "The SQLite database changed. Check it again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The SQLite database changed. Check it again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite 数据库已变化，请重新检查。"
+          }
+        }
+      }
+    },
+    "This file is not a supported SQLite database.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not a supported SQLite database."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法识别为受支持的 SQLite 数据库。"
+          }
+        }
+      }
+    },
+    "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据库使用 WAL 或存在 SQLite 日志文件。当前估算仅来自主文件，暂不可压缩。"
+          }
+        }
+      }
+    },
+    "The database has no unused SQLite pages to reclaim.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The database has no unused SQLite pages to reclaim."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前没有可回收的 SQLite 空闲页。"
+          }
+        }
+      }
+    },
+    "Compaction could change internal row IDs or affect virtual tables.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compaction could change internal row IDs or affect virtual tables."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩可能改变内部行 ID 或影响虚拟表，已保留此数据库。"
+          }
+        }
+      }
+    },
+    "SQLite compaction requires a local volume.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite compaction requires a local volume."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite 压缩需要本地磁盘。"
+          }
+        }
+      }
+    },
+    "SQLite compaction needs up to twice the database size in free space.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite compaction needs up to twice the database size in free space."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "压缩需要最多相当于数据库大小两倍的可用空间。"
+          }
+        }
+      }
+    },
+    "This database is busy. Quit its application and check again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This database is busy. Quit its application and check again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据库正在使用。请退出所属应用后重新检查。"
+          }
+        }
+      }
+    },
+    "SQLite could not complete the requested operation.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite could not complete the requested operation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SQLite 未能完成本次操作。"
+          }
+        }
+      }
+    },
+    "Review the selected records before removing them.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review the selected records before removing them."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先审阅本次要删除的记录。"
+          }
+        }
+      }
+    },
+    "Finished Cleanup History": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished Cleanup History"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成的清理历史"
+          }
+        }
+      }
+    },
+    "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除索引时会一并清理对应的扫描记录。重新扫描后可继续查看空间占用。"
+          }
+        }
+      }
+    },
+    "Delete finished cleanup records together with their file lists.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete finished cleanup records together with their file lists."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清理已完成的操作记录及其文件清单。"
+          }
+        }
+      }
+    },
+    "Review Record Cleanup…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review Record Cleanup…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "审阅记录清理…"
+          }
+        }
+      }
+    },
     "Shou storage": {
       "localizations": {
         "en": {
@@ -46392,6 +46920,70 @@
         }
       }
     },
+    "%lld of %lld Docker objects removed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld Docker objects removed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除 %lld / %lld 个 Docker 对象"
+          }
+        }
+      }
+    },
+    "Removing Docker objects…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removing Docker objects…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在移除 Docker 对象…"
+          }
+        }
+      }
+    },
+    "Checking the virtual disk…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking the virtual disk…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在核验虚拟磁盘…"
+          }
+        }
+      }
+    },
+    "Reclaiming virtual disk space…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaiming virtual disk space…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在回收虚拟磁盘空间…"
+          }
+        }
+      }
+    },
     "Checking Docker storage…": {
       "localizations": {
         "en": {
@@ -46500,6 +47092,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "虚拟机内可用空间"
+          }
+        }
+      }
+    },
+    "Reclaim virtual disk space": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaim virtual disk space"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回收虚拟磁盘空间"
           }
         }
       }

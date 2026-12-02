@@ -1,5 +1,27 @@
 # Platform synchronization / 跨端对齐
 
+## v0.26.0 macOS responsiveness / macOS 响应改进
+
+Developer Tools shows the package and action throughout Homebrew execution. The version page presents the review before confirmation. Once the result is available, the inventory refresh uses the background discovery path. Software Updates checks its selected source in the background and discards results from a source the user has left. The audit also reviewed the navigation lock, cancellation and result paths for cleanup, storage, app management, privacy and monitoring / 本轮优化范围为 macOS 的操作反馈和记录读取，Windows 预览继续按原生发布门禁验收。
+
+Record inventory reuses its validated directory descriptor. History review matches saved file lists by receipt ID, retaining the existing owner, revision and dependency checks. In a warm local fixture with 16,000 receipt IDs and 3,200 file-list records, `records preview` returned 3,200 retained dependencies on both builds. The arm64 v0.25.0 Release took 7.7–9.6 seconds and the v0.26.0 Debug build took 0.50–0.66 seconds across three runs each / 测量仅覆盖生成夹具的记录预览。
+
+## Space Analysis storage maintenance, 2026-12-02 / 空间分析存储维护
+
+macOS Space Analysis offers SQLite inspection and in-place compaction for eligible ordinary local databases. The review checks allocated bytes, free pages, file identity and schema. Compaction uses SQLite's exclusive lock, rechecks the reviewed file and preserves records. WAL, sidecars, virtual tables and implicit row IDs block compaction. The Shou record directory offers dedicated review for `storage-catalogs` and `history-manifests` using the existing retention lease and exact record comparison. Windows has regenerated text resources / macOS 提供实际入口，Windows 本次只同步文案。
+
+The standard macOS suite passed 376 checks and all CLI groups. The final scoped Core checks covered compaction with preserved row IDs and integrity, eligible history and index collection and retained dependencies. Native Debug UI verified SQLite review, execution, before/after allocation and both Shou record review entrances using generated fixtures. Evidence: `.build/sqlite-and-record-storage-tests.log` and `.build/sqlite-and-record-storage-ui-final-build.log` / 测试包独立运行，真实数据库和 Shou 历史保留原样。
+
+The Docker cleanup window now reports verification, the current object, verified removal counts and disk reclamation as they occur. Docker fixture checks cover progress order, completed counts and an uncertain result that stops the batch. The combined arm64 Release was installed locally with the existing ad-hoc signing mode. The installer verified 194 package files and 36,488 existing records, and Shou reopened successfully. Evidence: `.build/local-install/20261202-234147-8f8cf0/verification.json` / 本次直接覆盖，未备份旧应用。Docker 进度以生成夹具验收。
+
+## Docker cleanup prompt, 2026-12-02 / Docker 清理提示词
+
+The macOS Docker storage footer copies a bilingual request with the selected context, a bounded inventory summary and verified disk metrics. An AI agent can review object references and rebuild costs, present exact cleanup and disk-reclamation steps for confirmation, then verify host measurements. Selecting an object defaults to online reclamation when Colima VZ eligibility is verified. The user can clear it or preview disk reclamation alone / Windows 同步生成文案资源，入口由 macOS 提供。
+
+On arm64 macOS, the standard suite passed 375 Core/native fixture checks and all CLI groups, and the Docker-specific checks passed 7/7. A separate ad-hoc Debug bundle verified the clipboard, default reclamation after selection, opt-out, both confirmation labels and cancellation through the native UI. The UI run used a read-only Colima scan and created no mutation intent. Dark appearance and minimum-window layout were outside this run. Evidence: `.build/docker-cleanup-prompt-tests.log` and `.build/docker-cleanup-prompt-ui-build.log` / 测试包独立运行，本机真实 Docker 删除及 TRIM 未执行。
+
+Smart Cleanup reports apps that stay open or whose exit cannot be verified in its application panel. Native SwiftUI fixture checks verified both Chinese messages and the absence of a modal sheet. Application-close checks passed 2/2 and native activity checks passed 8/8. The arm64 Release combines this change and Docker prompting. Local replacement retained ad-hoc signing, verified 194 package files and 36,270 existing records, and reopened the installed app. Installation retained no backup. Evidence: `.build/quit-panel-validation/verification.log` and `.build/local-install/20261202-215641-684a2b/verification.json` / 退出结果用生成状态验证，未关闭或清理真实应用。
+
 ## v0.25.0 release candidate / 发布候选
 
 Native macOS app/build, Swift CLI, Windows and npm-template versions are aligned at `0.25.0`, with release notes for macOS Shou/Docker storage review and optional Colima VZ online TRIM. Existing Windows preview gates remain closed. The required dual-architecture macOS tests, native Windows preview checks, Developer ID signing, notarization and update signing remain enforced by the release workflow; public release and npm registry publication require their own final evidence / 版本对齐不代表发布成功或跨端功能完整对齐。

@@ -56,6 +56,10 @@ public enum DerivedRecords {
     public static let collections=["scans", "plans", "storage-scans", "storage-scan-entries", "storage-plans", "storage-plan-manifests", "storage-catalogs", "history-summaries", "history-manifests", "application-close-plans", "tool-scans", "tool-plans", "orphan-reviews", "orphan-plans", "docker-storage-scans", "docker-storage-plans"]
 }
 
+public enum RecordMaintenanceScope: Sendable {
+    case all, spaceIndexes, finishedHistory
+}
+
 extension ShouEngine {
     func maintainDerivedRecordsIfNeeded() {
         let timestamp=now()
@@ -64,7 +68,8 @@ extension ShouEngine {
         // must not prevent a normal scan when another process holds the lease.
         if (try? collectRecords()) != nil { lastRecordMaintenance=timestamp }
     }
-    public func recordRetentionPreview(policy: RecordRetentionPolicy = .init(), includeFinishedHistory: Bool = false) throws -> RecordRetentionPreview {
+    public func recordRetentionPreview(policy: RecordRetentionPolicy = .init(), includeFinishedHistory: Bool = false,
+                                       scope: RecordMaintenanceScope = .all) throws -> RecordRetentionPreview {
         guard policy.maxAgeSeconds.isFinite, policy.graceSeconds.isFinite,
               policy.maxAgeSeconds >= 0, policy.maxBytes >= 0, policy.graceSeconds >= 0 else {
             throw ShouError("invalid_argument", "Record retention limits must be finite and nonnegative.")
@@ -85,9 +90,22 @@ extension ShouEngine {
             let scan: Scan?
             let pages: [Page]?
         }
-        let collections=DerivedRecords.collections + (includeFinishedHistory ? ["history", "followups"] : [])
+        let includeHistory=scope == .finishedHistory || (scope == .all && includeFinishedHistory)
+        let collections: [String]
+        switch scope {
+        case .all: collections=DerivedRecords.collections + (includeHistory ? ["history", "followups"] : [])
+        case .spaceIndexes: collections=["storage-scans", "storage-scan-entries", "storage-plans", "storage-plan-manifests", "storage-catalogs"]
+        case .finishedHistory: collections=["history", "followups", "history-summaries", "history-manifests"]
+        }
         let records=try collections.flatMap { try store.records($0) }
-        let finishedHistory=includeFinishedHistory ? try historyCleanupPreview() : nil
+        let historyIDs=Set(try store.ids("history"))
+        let manifests=try historyManifestsByExecution(records.filter { $0.collection == "history-manifests" }, ids: historyIDs)
+        let finishedHistory: HistoryCleanupPreview?
+        if scope == .finishedHistory {
+            finishedHistory = try historyCleanupPreview(executionIds: manifests.keys.sorted())
+        } else {
+            finishedHistory = includeHistory ? try historyCleanupPreview() : nil
+        }
         if let finishedHistory {
             let inventory=Dictionary(uniqueKeysWithValues: records.map { ($0.collection + "/" + $0.id, $0) })
             guard finishedHistory.records.allSatisfy({ inventory[$0.collection + "/" + $0.id] == $0 }) else {
@@ -152,15 +170,14 @@ extension ShouEngine {
             parents[key("storage-catalogs", scan.catalogId ?? scan.scan?.catalogId ?? record.id)]=parent
             for page in scan.pages ?? [] { parents[key("storage-scan-entries", page.id)]=parent }
         }
-        let historyIDs=Set(try store.ids("history"))
         for record in records where ["history", "followups"].contains(record.collection) {
             protect(key(record.collection, record.id), "recovery_dependency")
         }
         for record in records where record.collection == "history-summaries" && historyIDs.contains(record.id) {
             protect(key(record.collection, record.id), "history_dependency")
         }
-        for record in records where record.collection == "history-manifests" && historyIDs.contains(where: { record.id.hasPrefix($0 + "_") }) {
-            protect(key(record.collection, record.id), "recovery_dependency")
+        for group in manifests.values {
+            for record in group { protect(key(record.collection, record.id), "recovery_dependency") }
         }
         let total=records.reduce(Int64(0)) { $0 + $1.byteCount }
         // Unknown plan references must not be guessed away. Recovery journals are
@@ -214,6 +231,8 @@ extension ShouEngine {
             }
         }
         for group in ordered where !group.contains(where: { protected.contains(key($0.collection,$0.id)) }) {
+            if scope == .spaceIndexes && !group.contains(where: { $0.collection == "storage-catalogs" }) { continue }
+            if scope == .finishedHistory && !group.allSatisfy({ $0.collection == "history-manifests" }) { continue }
             let explicitlyDiscardedScan = !policy.keepLatestScans && group.contains { ["scans", "storage-scans", "tool-scans", "docker-storage-scans"].contains($0.collection) }
             if explicitlyDiscardedScan || group.allSatisfy({ timestamp.timeIntervalSince($0.modifiedAt) >= policy.maxAgeSeconds }) || remaining > policy.maxBytes {
                 // Unpublish a scan before its dependent pages/catalog. An
@@ -236,10 +255,11 @@ extension ShouEngine {
 
     /// Default maintenance collects only derived records. Explicit reviewed
     /// history cleanup reuses terminal-journal eligibility under the same lease.
-    public func collectRecords(policy: RecordRetentionPolicy = .init(), reviewedRecords: [StoredRecord]? = nil, includeFinishedHistory: Bool = false) throws -> RecordRetentionPreview {
-        guard !includeFinishedHistory || reviewedRecords != nil else { throw ShouError("confirmation_required", "Review finished history records before removing them.") }
+    public func collectRecords(policy: RecordRetentionPolicy = .init(), reviewedRecords: [StoredRecord]? = nil, includeFinishedHistory: Bool = false,
+                               scope: RecordMaintenanceScope = .all) throws -> RecordRetentionPreview {
+        guard (!includeFinishedHistory && scope == .all) || reviewedRecords != nil else { throw ShouError("confirmation_required", "Review the selected records before removing them.") }
         let lease=try store.lock(); defer { lease.release() }
-        let preview=try recordRetentionPreview(policy: policy, includeFinishedHistory: includeFinishedHistory)
+        let preview=try recordRetentionPreview(policy: policy, includeFinishedHistory: includeFinishedHistory, scope: scope)
         if let reviewedRecords {
             guard Set(reviewedRecords.map { $0.collection + "/" + $0.id }).count == reviewedRecords.count,
                   Set(reviewedRecords.map { $0.collection + "/" + $0.id }) == Set(preview.records.map { $0.collection + "/" + $0.id }),

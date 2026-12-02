@@ -30,6 +30,7 @@
 "%lld matching records" = "%lld matching records";
 "%lld matching · %lld protected · %lld outside conditions" = "%lld matching, %lld protected, %lld outside conditions";
 "%lld matching, %lld protected, %lld outside conditions" = "%lld matching, %lld protected, %lld outside conditions";
+"%lld of %lld Docker objects removed" = "%lld of %lld Docker objects removed";
 "%lld of %lld applications checked" = "%lld of %lld applications checked";
 "%lld of %lld items completed" = "%lld of %lld items completed";
 "%lld of %lld items processed" = "%lld of %lld items processed";
@@ -167,6 +168,8 @@
 "Allocated" = "Allocated";
 "Allocated estimate" = "Allocated estimate";
 "Allocated sizes are estimates. Hard-link attribution, shared blocks and sparse files can affect changes; these values are not reclaimable space. An item seen in only one analysis is not proof of creation or deletion." = "Allocated sizes are estimates. Hard-link attribution, shared blocks and sparse files can affect changes; these values are not reclaimable space. An item seen in only one analysis is not proof of creation or deletion.";
+"Allocated space after compaction" = "Allocated space after compaction";
+"Allocated space before compaction" = "Allocated space before compaction";
 "Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access." = "Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access.";
 "Allow access to application caches that macOS protects." = "Allow access to application caches that macOS protects.";
 "Allow selecting personal app data" = "Allow selecting personal app data";
@@ -235,6 +238,7 @@
 "Application parent is outside supported installation directories." = "Application parent is outside supported installation directories.";
 "Application plan expired or has an invalid selection; preview again." = "Application plan expired or has an invalid selection; preview again.";
 "Application processes and helpers could not be verified." = "Application processes and helpers could not be verified.";
+"Application quit results" = "Application quit results";
 "Application registrations could not be loaded. Try refreshing the list." = "Application registrations could not be loaded. Try refreshing the list.";
 "Application removal requires a local installation directory." = "Application removal requires a local installation directory.";
 "Application review stopped." = "Application review stopped.";
@@ -413,11 +417,13 @@
 "Check installed versions again before another upgrade." = "Check installed versions again before another upgrade.";
 "Check startup definitions" = "Check startup definitions";
 "Check that the home volume is available, then run diagnostics again." = "Check that the home volume is available, then run diagnostics again.";
+"Check the SQLite database again before compacting it." = "Check the SQLite database again before compacting it.";
 "Check the database name, account, character set and selected instance." = "Check the database name, account, character set and selected instance.";
 "Check the official WinGet catalog, review exact versions, then update the applications you select." = "Check the official WinGet catalog, review exact versions, then update the applications you select.";
 "Check the relative path, project markers and discovery depth. Conditions and protections still apply." = "Check the relative path, project markers and discovery depth. Conditions and protections still apply.";
 "Check the selected location and relative paths. A rule's location reference can be registered only once." = "Check the selected location and relative paths. A rule's location reference can be registered only once.";
 "Checking Docker storage…" = "Checking Docker storage…";
+"Checking SQLite storage…" = "Checking SQLite storage…";
 "Checking Service…" = "Checking Service…";
 "Checking a rule suggestion…" = "Checking a rule suggestion…";
 "Checking disk access…" = "Checking disk access…";
@@ -428,6 +434,7 @@
 "Checking selected files…" = "Checking selected files…";
 "Checking selected items…" = "Checking selected items…";
 "Checking system facts…" = "Checking system facts…";
+"Checking the virtual disk…" = "Checking the virtual disk…";
 "Checking tool-managed storage…" = "Checking tool-managed storage…";
 "Checks current-user Desktop and Start Menu shortcuts with plain local targets. Other shortcut types are kept." = "Checks current-user Desktop and Start Menu shortcuts with plain local targets. Other shortcut types are kept.";
 "Checks formulae.brew.sh for this app only. Nothing is installed and your application list is not uploaded." = "Checks formulae.brew.sh for this app only. Nothing is installed and your application list is not uploaded.";
@@ -492,6 +499,7 @@
 "Clean & Free Space" = "Clean & Free Space";
 "Clean Docker objects and reclaim virtual disk space through the owning backend." = "Clean Docker objects and reclaim virtual disk space through the owning backend.";
 "Clean Permanently" = "Clean Permanently";
+"Clean Permanently and Reclaim Space" = "Clean Permanently and Reclaim Space";
 "Clean Permanently…" = "Clean Permanently…";
 "Clean Recommended" = "Clean Recommended";
 "Clean Records" = "Clean Records";
@@ -563,6 +571,10 @@
 "Common app scan complete" = "Software and registered project scan complete";
 "Common locations are found automatically. Extra folders only need to be included once." = "Common locations are found automatically. Extra folders only need to be included once.";
 "Common locations are found automatically. No project setup needed." = "Common locations are found automatically. No project setup needed.";
+"Compact Database" = "Compact Database";
+"Compacting SQLite database…" = "Compacting SQLite database…";
+"Compaction could change internal row IDs or affect virtual tables." = "Compaction could change internal row IDs or affect virtual tables.";
+"Compaction reorganizes the database and preserves its records. Quit the owning app before continuing." = "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing.";
 "Compare Analyses" = "Compare Analyses";
 "Compare Analyses…" = "Compare Analyses…";
 "Comparing analyses…" = "Comparing analyses…";
@@ -630,6 +642,7 @@
 "Cookies · may sign you out" = "Cookies, may sign you out";
 "Cookies, may sign you out" = "Cookies, may sign you out";
 "Copied" = "Copied";
+"Copy AI Cleanup Prompt" = "Copy AI Cleanup Prompt";
 "Copy Path" = "Copy Path";
 "Copy Report" = "Copy Report";
 "Copy Request" = "Copy Request";
@@ -640,10 +653,12 @@
 "Cost unavailable without your provider's actual rates." = "Cost unavailable without your provider's actual rates.";
 "Could not check for updates. Check your connection and try again." = "Could not check for updates. Check your connection and try again.";
 "Could not copy analysis." = "Could not copy analysis.";
+"Could not copy the Docker cleanup prompt." = "Could not copy the Docker cleanup prompt.";
 "Could not inspect" = "Could not inspect";
 "Could not open this location." = "Could not open this location.";
 "Could not save the API key in Keychain." = "Could not save the API key in Keychain.";
 "Could not verify" = "Could not verify";
+"Could not verify that the app quit. Quit it manually and scan again." = "Could not verify that the app quit. Quit it manually and scan again.";
 "Counter unavailable or source changed." = "Counter unavailable or source changed.";
 "Coverage Issues" = "Coverage Issues";
 "Create Database" = "Create Database";
@@ -705,10 +720,12 @@
 "Delete Configuration…" = "Delete Configuration…";
 "Delete Permanently" = "Delete Permanently";
 "Delete Permanently…" = "Delete Permanently…";
+"Delete finished cleanup records together with their file lists." = "Delete finished cleanup records together with their file lists.";
 "Delete reviewed records" = "Delete reviewed records";
 "Delete these items permanently?" = "Delete these items permanently?";
 "Deleted Configurations" = "Deleted Configurations";
 "Delete…" = "Delete…";
+"Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results." = "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results.";
 "Deno dependency cache" = "Deno dependency cache";
 "Dependencies" = "Dependencies";
 "Dependency" = "Dependency";
@@ -829,6 +846,7 @@
 "Estimated Removal" = "Estimated Removal";
 "Estimated Size" = "Estimated Size";
 "Estimated Space to Free" = "Estimated Space to Free";
+"Estimated unused pages" = "Estimated unused pages";
 "Every cleanup, accounted for." = "Every cleanup, accounted for.";
 "Evidence" = "Evidence";
 "Evidence supports draft review" = "Evidence supports draft review";
@@ -897,6 +915,7 @@
 "Find your project outputs" = "Find your project outputs";
 "Finding scan locations…" = "Finding scan locations…";
 "Finish Setup…" = "Finish Setup…";
+"Finished Cleanup History" = "Finished Cleanup History";
 "Finishing cleanup…" = "Finishing cleanup…";
 "Firefox caches" = "Firefox caches";
 "Firefox profile caches" = "Firefox profile caches";
@@ -1071,6 +1090,7 @@
 "Installer result: succeeded." = "Installer result: succeeded.";
 "Installer result: unknown." = "Installer result: unknown.";
 "Installers may request administrator approval, close applications, or change their data. Shou does not restart Windows or restore an upgrade." = "Installers may request administrator approval, close applications, or change their data. Shou does not restart Windows or restore an upgrade.";
+"Installing %@ with Homebrew…" = "Installing %@ with Homebrew…";
 "Instance Groups" = "Instance Groups";
 "Instance Name" = "Instance Name";
 "Instance name updated. Database files were preserved; no server was started." = "Instance name updated. Database files were preserved; no server was started.";
@@ -1737,7 +1757,9 @@
 "Recent resource trend" = "Recent resource trend";
 "Recently created" = "Recently created";
 "Reclaim Disk Space" = "Reclaim Disk Space";
+"Reclaim virtual disk space" = "Reclaim virtual disk space";
 "Reclaim virtual disk space after cleanup" = "Reclaim virtual disk space after cleanup";
+"Reclaiming virtual disk space…" = "Reclaiming virtual disk space…";
 "Recommended" = "Recommended";
 "Reconnect to the selected MySQL instance before continuing." = "Reconnect to the selected MySQL instance before continuing.";
 "Record does not exist." = "Record does not exist.";
@@ -1791,6 +1813,7 @@
 "Remove startup items…" = "Remove startup items…";
 "Remove this configuration from available choices. Saved investigations and their keys are retained. You can restore it from Deleted Configurations." = "Remove this configuration from available choices. Saved investigations and their keys are retained. You can restore it from Deleted Configurations.";
 "Remove this location and its rule settings? Files and imported rules are kept." = "Remove this location and its rule settings? Files and imported rules are kept.";
+"Removing Docker objects…" = "Removing Docker objects…";
 "Removing a stopped container permanently deletes its writable files. Its volumes are kept." = "Removing a stopped container permanently deletes its writable files. Its volumes are kept.";
 "Removing this protection requires a new scan before cleanup can be reviewed." = "Removing this protection requires a new scan before cleanup can be reviewed.";
 "Report" = "Report";
@@ -1852,7 +1875,9 @@
 "Review Password Change" = "Review Password Change";
 "Review Permanent Deletion…" = "Review Permanent Deletion…";
 "Review Rebuild Evidence with Jev" = "Review Rebuild Evidence with Jev";
+"Review Record Cleanup…" = "Review Record Cleanup…";
 "Review Rules" = "Review Rules";
+"Review SQLite Storage…" = "Review SQLite Storage…";
 "Review Selected Items" = "Review Selected Items";
 "Review Selected Updates…" = "Review Selected Updates…";
 "Review Shou's scan data and finished history before cleaning them." = "Review Shou's scan data and finished history before cleaning them.";
@@ -1895,6 +1920,7 @@
 "Review the installer data changes before preparing an uninstall plan." = "Review the installer data changes before preparing an uninstall plan.";
 "Review the package manager before retrying." = "Review the package manager before retrying.";
 "Review the project cache contents and stop Python, test and analysis tasks first. Tracked files, credentials and source remain protected." = "Review the project cache contents and stop Python, test and analysis tasks first. Tracked files, credentials and source remain protected.";
+"Review the selected records before removing them." = "Review the selected records before removing them.";
 "Review the tool's current state before trying again. The previous operation may have changed data." = "Review the tool's current state before trying again. The previous operation may have changed data.";
 "Review these software upgrades" = "Review these software upgrades";
 "Review this project's .cache contents and stop Node.js tasks first. Tracked files, credentials and source remain protected; preserve locally generated data that cannot be rebuilt." = "Review this project's .cache contents and stop Node.js tasks first. Tracked files, credentials and source remain protected; preserve locally generated data that cannot be rebuilt.";
@@ -1940,6 +1966,11 @@
 "Rust offline documentation" = "Rust offline documentation";
 "SQL backups written. Restore has not been tested." = "SQL backups written. Restore has not been tested.";
 "SQL exports failed. Incomplete files remain marked .partial." = "SQL exports failed. Incomplete files remain marked .partial.";
+"SQLite Storage" = "SQLite Storage";
+"SQLite compaction needs up to twice the database size in free space." = "SQLite compaction needs up to twice the database size in free space.";
+"SQLite compaction requires a local volume." = "SQLite compaction requires a local volume.";
+"SQLite could not complete the requested operation." = "SQLite could not complete the requested operation.";
+"SQLite maintenance requires one ordinary, unlinked file." = "SQLite maintenance requires one ordinary, unlinked file.";
 "Safari caches" = "Safari caches";
 "Sampling failed; showing the last observation." = "Sampling failed; showing the last observation.";
 "Save" = "Save";
@@ -2409,6 +2440,7 @@
 "The Git ownership marker cannot be safely inspected." = "The Git ownership marker cannot be safely inspected.";
 "The IDE rebuilds indexes and generated caches when needed." = "The IDE rebuilds indexes and generated caches when needed.";
 "The MySQL operation could not be verified. Check the selected instance and its permissions." = "The MySQL operation could not be verified. Check the selected instance and its permissions.";
+"The SQLite database changed. Check it again." = "The SQLite database changed. Check it again.";
 "The Skill contains an oversized file." = "The Skill contains an oversized file.";
 "The Skill or destination changed. Review the export again." = "The Skill or destination changed. Review the export again.";
 "The Skill or destination changed. Review the installation again." = "The Skill or destination changed. Review the installation again.";
@@ -2430,6 +2462,7 @@
 "The catalog identity or availability could not be verified." = "The catalog identity or availability could not be verified.";
 "The configuration changed or could not be saved. Reload the file before trying again." = "The configuration changed or could not be saved. Reload the file before trying again.";
 "The configuration file could not be read. Select its exact path or check access permissions." = "The configuration file could not be read. Select its exact path or check access permissions.";
+"The database has no unused SQLite pages to reclaim." = "The database has no unused SQLite pages to reclaim.";
 "The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion." = "The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion.";
 "The decision service is off. The main model handles this configuration directly." = "The decision service is off. The main model handles this configuration directly.";
 "The developer tool catalog could not be loaded." = "The developer tool catalog could not be loaded.";
@@ -2557,6 +2590,7 @@
 "Thermals & Fans" = "Thermals & Fans";
 "These files will be permanently removed. This action cannot be undone." = "These files will be permanently removed. This action cannot be undone.";
 "These observations describe this check only. Unknown outcomes stay blocked; review History before any confirmed action." = "These observations describe this check only. Unknown outcomes stay blocked; review History before any confirmed action.";
+"This SQLite database is protected." = "This SQLite database is protected.";
 "This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once." = "This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once.";
 "This analysis cannot be compared. Run two new space analyses of the same folder." = "This analysis cannot be compared. Run two new space analyses of the same folder.";
 "This application cannot be safely removed. Review its component details." = "This application cannot be safely removed. Review its component details.";
@@ -2570,7 +2604,10 @@
 "This changes the current user's launchd override for %@. Existing processes are not terminated." = "This changes the current user's launchd override for %@. Existing processes are not terminated.";
 "This cleanup directory is already completely measured." = "This cleanup directory is already completely measured.";
 "This configuration is read-only." = "This configuration is read-only.";
+"This database is busy. Quit its application and check again." = "This database is busy. Quit its application and check again.";
+"This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date." = "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date.";
 "This directory still exceeds the scan limit." = "This directory still exceeds the scan limit.";
+"This file is not a supported SQLite database." = "This file is not a supported SQLite database.";
 "This file is read-only. Shou will not change its ownership or permissions." = "This file is read-only. Shou will not change its ownership or permissions.";
 "This folder contains entries on another volume." = "This folder contains entries on another volume.";
 "This folder contains excluded content." = "This folder contains excluded content.";
@@ -2673,6 +2710,7 @@
 "Uninstall plan saved. Execution is not available yet." = "Uninstall plan saved. Execution is not available yet.";
 "Uninstall plan saved. Review and confirm this installation before it expires." = "Uninstall plan saved. Review and confirm this installation before it expires.";
 "Uninstall was not confirmed. Review this installation again to prepare a new plan." = "Uninstall was not confirmed. Review this installation again to prepare a new plan.";
+"Uninstalling %@ with Homebrew…" = "Uninstalling %@ with Homebrew…";
 "Unity Hub caches" = "Unity Hub caches";
 "Unix Socket" = "Unix Socket";
 "Unknown" = "Unknown";

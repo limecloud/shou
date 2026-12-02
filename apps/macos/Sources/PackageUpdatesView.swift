@@ -78,14 +78,14 @@ private struct PackageUpdatesView: View {
                 }
             }
             Spacer(minLength: 8)
+            TextField(model.t("Search packages"), text: $search).textFieldStyle(.roundedBorder).frame(maxWidth: 240)
+                .disabled(session.plan != nil).accessibilityIdentifier("packages.search")
+            Toggle(model.t("Updates Only"), isOn: $updatesOnly).toggleStyle(.button).disabled(session.plan != nil)
+                .accessibilityIdentifier("packages.updates-only")
             if session.loading {
-                ProgressView().controlSize(.small)
+                if session.inventory != nil { ProgressView().controlSize(.small) }
                 Button(model.t("Stop")) { session.stop() }
             } else {
-                TextField(model.t("Search packages"), text: $search).textFieldStyle(.roundedBorder).frame(maxWidth: 240)
-                    .disabled(session.plan != nil).accessibilityIdentifier("packages.search")
-                Toggle(model.t("Updates Only"), isOn: $updatesOnly).toggleStyle(.button).disabled(session.plan != nil)
-                    .accessibilityIdentifier("packages.updates-only")
                 Button { session.load(app: model) } label: { Label(model.t("Check Again"), systemImage: "arrow.clockwise") }
                     .disabled(model.busy || session.plan != nil).accessibilityIdentifier("packages.refresh")
             }
@@ -108,7 +108,7 @@ private struct PackageUpdatesView: View {
                             Toggle(item.name, isOn: Binding(get: { session.selection.contains(item.id) }, set: { value in
                                 if value { session.selection.insert(item.id) } else { session.selection.remove(item.id) }
                             })).labelsHidden().toggleStyle(.checkbox)
-                                .disabled(!item.canUpgrade || model.busy || session.plan != nil)
+                                .disabled(!item.canUpgrade || model.busy || session.loading || session.plan != nil)
                                 .accessibilityLabel(item.name).accessibilityIdentifier("packages.select." + item.id)
                             SoftwarePackageIcon(item: item)
                             VStack(alignment: .leading, spacing: 4) {
@@ -125,7 +125,7 @@ private struct PackageUpdatesView: View {
                             Text(model.t(item.kind == "dependency" ? "Dependency" : item.kind == "formula" ? "Formula" : item.kind == "cask" ? "Cask" : "Tool"))
                                 .font(ShouType.body).foregroundStyle(ShouPalette.secondary).frame(width: 94, alignment: .leading)
                             Button(model.t("Upgrade…")) { session.prepare([item.id], app: model) }
-                                .disabled(!item.canUpgrade || model.busy || session.plan != nil).frame(width: 90)
+                                .disabled(!item.canUpgrade || model.busy || session.loading || session.plan != nil).frame(width: 90)
                                 .accessibilityIdentifier("packages.upgrade." + item.id)
                         }.padding(14)
                         ShouDivider().padding(.leading, 52)
@@ -166,9 +166,9 @@ private struct PackageUpdatesView: View {
                 Text(String(format: model.t("%lld selected"), session.selection.count)).foregroundStyle(ShouPalette.secondary)
                 Spacer()
                 Button(model.t("Review All Updates…")) { session.prepare(Set((session.inventory?.items ?? []).filter(\.canUpgrade).map(\.id)), app: model) }
-                    .disabled(model.busy || !(session.inventory?.items.contains(where: \.canUpgrade) ?? false)).accessibilityIdentifier("packages.review-all")
+                    .disabled(model.busy || session.loading || !(session.inventory?.items.contains(where: \.canUpgrade) ?? false)).accessibilityIdentifier("packages.review-all")
                 Button(model.t("Review Selected Updates…")) { session.prepare(session.selection, app: model) }
-                    .buttonStyle(.borderedProminent).controlSize(.large).disabled(model.busy || session.selection.isEmpty)
+                    .buttonStyle(.borderedProminent).controlSize(.large).disabled(model.busy || session.loading || session.selection.isEmpty)
                     .accessibilityIdentifier("packages.review-selected")
             }
         }.padding(.vertical, 8)

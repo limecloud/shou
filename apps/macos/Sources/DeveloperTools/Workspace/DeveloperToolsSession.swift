@@ -26,6 +26,7 @@ import ShouPlatform
     var versionInspections=[DeveloperToolInspection]()
     var versionsLoading=false
     var executing=false
+    private(set) var runningPackagePlan: DeveloperToolPlan?
     var workspace: AIWorkspaceSnapshot?
     var workspaceLoading=false
     var detailTab="installation"
@@ -85,9 +86,10 @@ import ShouPlatform
         serviceResult=nil; serviceFailure=nil; logTask?.cancel(); logText=nil; logService=nil; logFailure=nil; logLoading=false
         reconcileFocus()
     }
-    func scanInstalled(app: AppModel) {
+    func scanInstalled(app: AppModel, preservePackageResult: Bool = false) {
         guard let catalog, !app.busy, !inventoryLoading else { return }
-        inventoryLoading=true; failure=nil; inspection=nil; plan=nil; result=nil; serviceResult=nil
+        inventoryLoading=true; failure=nil; inspection=nil; plan=nil; serviceResult=nil
+        if !preservePackageResult { result=nil }
         serviceReadTask?.cancel(); serviceReadToolIDs=[]
         inventoryRevision += 1; let revision=inventoryRevision
         loadedServiceTools.removeAll(); staleServiceIDs.formUnion(services?.services.map(\.id) ?? [])
@@ -108,6 +110,7 @@ import ShouPlatform
                 reconcileFocus(); loadWorkspace()
                 if sourceFilter != "all", !installations(focusedID ?? "").contains(where: { $0.source == sourceFilter }) { sourceFilter="all" }
                 loadServices(force: true)
+                if preservePackageResult { loadVersions() }
             } catch { inventoryLoading=false; if !Task.isCancelled { failure=reason(error) } }
         }
     }
@@ -126,7 +129,7 @@ import ShouPlatform
         loadWorkspace(); loadServices()
     }
     func loadVersions() {
-        guard let service, let toolID=focusedID, !versionsLoading else { return }
+        guard let service, let toolID=focusedID, !versionsLoading, !executing else { return }
         let sources=packages
         versionsLoading=true; versionInspections=[]
         versionsTask=Task {
@@ -279,7 +282,7 @@ import ShouPlatform
     }
     func prepare(_ action: DeveloperToolAction, app: AppModel) {
         guard let service, let focusedID, let inspection, !app.busy, !inventoryLoading, !servicesLoading else { return }
-        loading=true; app.busy=true; failure=nil
+        detailTab="installation"; loading=true; app.busy=true; failure=nil
         task=Task {
             defer { loading=false; app.busy=false }
             do { plan=try await service.prepare(toolID: focusedID, action: action, expected: inspection) }
@@ -288,19 +291,22 @@ import ShouPlatform
     }
     func execute(app: AppModel) {
         guard let service, let plan, !app.busy, canExecutePlan else { return }
-        self.plan=nil; failure=nil; executing=true; app.busy=true; app.isExecuting=true; app.operationHadError=false
+        self.plan=nil; result=nil; failure=nil
+        runningPackagePlan=plan
+        executing=true; app.busy=true; app.isExecuting=true; app.operationHadError=false
         app.statusKey="Managing developer tools…"
         task=Task {
-            defer { executing=false; app.busy=false; app.isExecuting=false; app.stopRequested=false; inspection=nil }
+            defer {
+                runningPackagePlan=nil
+                executing=false; app.busy=false; app.isExecuting=false; app.stopRequested=false; inspection=nil
+                if result != nil {
+                    versionsTask?.cancel(); versionsLoading=false; versionInspections=[]
+                    scanInstalled(app: app, preservePackageResult: true)
+                }
+            }
             do {
                 result=try await service.execute(plan, confirmedID: plan.id)
-                app.operationHadError=result?.state != "succeeded"; inventory=nil
-                if let catalog {
-                    let refresh=Task.detached(priority: .utility) { try NativeDeveloperToolInventory().scan(catalog) }
-                    inventory=try? await refresh.value
-                    loadedServiceTools.removeAll(); staleServiceIDs.formUnion(services?.services.map(\.id) ?? [])
-                    loadServices(force: true)
-                }
+                app.operationHadError=result?.state != "succeeded"
             }
             catch { failure=reason(error); app.operationHadError=true }
             app.statusKey="Developer tool results are ready."

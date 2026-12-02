@@ -112,6 +112,9 @@ struct StorageLocation: Identifiable {
     var locations: [StorageLocation]=[]
     var path="."
     var focus: String?
+    var sqliteReviewNode: StorageNode?
+    var recordMaintenanceScope: RecordMaintenanceScope?
+    private var storageMeasurementChanged = false
     var hovered: String?
     var selected=Set<String>()
     var back=[String]()
@@ -137,6 +140,16 @@ struct StorageLocation: Identifiable {
     @ObservationIgnored private var visibleChildrenCache: (revision: Int, path: String, query: String, sort: String, root: String?, nodes: [StorageNode], eligible: [StorageNode])?
     private let homeDirectory=FileManager.default.homeDirectoryForCurrentUser.path
     private let recordDirectory=LocalRecordStore.defaultDirectory.path
+    func maintenanceScope(for node: StorageNode) -> RecordMaintenanceScope? {
+        guard let scan, node.kind == "directory" else { return nil }
+        let target = StorageRemovalPolicy.canonical(StorageRemovalPolicy.absolute(root: scan.rootPath, relative: node.path))
+        let records = StorageRemovalPolicy.canonical(recordDirectory)
+        switch target {
+        case records + "/history-manifests": return .finishedHistory
+        case records + "/storage-catalogs": return .spaceIndexes
+        default: return nil
+        }
+    }
     var showsRecordMaintenance: Bool {
         guard let scan else { return false }
         let current=StorageRemovalPolicy.canonical(StorageRemovalPolicy.absolute(root: scan.rootPath, relative: path))
@@ -152,7 +165,8 @@ struct StorageLocation: Identifiable {
             roots.contains(StorageRemovalPolicy.canonical(StorageRemovalPolicy.absolute(root: scan.rootPath, relative: node.path)))
         }
     }
-    var hasChanges: Bool { !removedNodes.isEmpty }
+    var hasChanges: Bool { !removedNodes.isEmpty || storageMeasurementChanged }
+    func markStorageMeasurementChanged() { storageMeasurementChanged = true }
     var coverageNotes: [StorageCoverageNote] { (scan?.tree.issues ?? []).map { StorageCoverageNote(issue: $0, root: scan?.rootPath ?? location) }.filter { $0.concerns(path) } }
     var actionableCoverage: [StorageCoverageNote] { coverageNotes.filter { !$0.systemManaged } }
     var currentFolderIncomplete: Bool { index.nodes[path]?.isComplete == false }
@@ -293,7 +307,7 @@ struct StorageLocation: Identifiable {
         try Task.checkCancellation()
         self.engine=engine; application=app; directoryTask?.cancel()
         loadingDirectory=false; scan=result; location=result.rootPath
-        index=StorageIndex(entries: []); entries=[:]; loadedDirectories=[]; removedNodes=[]
+        index=StorageIndex(entries: []); entries=[:]; loadedDirectories=[]; removedNodes=[]; storageMeasurementChanged=false
         directoryOffsets=[:]; directoryTotals=[:]; presentation=nil; presentationCache=[:]; extensionFilter=nil
         selected=[]; path="."; back=[]; forward=[]
         merge(directory)
@@ -344,7 +358,7 @@ struct StorageLocation: Identifiable {
                 let directory=try await engine.storageDirectory(scanId: result.id)
                 try Task.checkCancellation()
                 guard operation == token else { return }
-                scan=result; directoryOffsets=[:]; directoryTotals=[:]; presentation=nil; presentationCache=[:]; extensionFilter=nil; index=StorageIndex(entries: []); entries=[:]; loadedDirectories=[]; removedNodes=[]
+                scan=result; directoryOffsets=[:]; directoryTotals=[:]; presentation=nil; presentationCache=[:]; extensionFilter=nil; index=StorageIndex(entries: []); entries=[:]; loadedDirectories=[]; removedNodes=[]; storageMeasurementChanged=false
                 merge(directory)
                 progress=ScanProgress(stage: "indexing", entryCount: result.entryCount, currentPath: root, completedUnitCount: 1, totalUnitCount: total)
                 // Refresh restores the previous directory without loading every

@@ -21,8 +21,9 @@ struct SmartScanView: View {
                 }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else if model.systemResult != nil {
                 resultSummary
-                if model.commonReview.sources.contains(where: { $0.candidate.reasons.contains("application_running") }) {
-                    CleanupApplicationClosePanel(model: model)
+                let hasRunningApps = model.commonReview.sources.contains { $0.candidate.reasons.contains("application_running") }
+                if hasRunningApps || model.cleanupApplicationCloseIssue != nil || model.cleanupApplicationCloseResults.contains(where: { $0.state != "closed" }) {
+                    CleanupApplicationClosePanel(model: model, hasRunningApps: hasRunningApps)
                 }
                 resultBrowser
                 selectionBar

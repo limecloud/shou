@@ -111,6 +111,16 @@ public struct DockerStorageReceipt: Codable, Sendable, Identifiable {
     public var volumeAvailableAfter: Int64?
 }
 
+public struct DockerStorageProgress: Sendable, Equatable {
+    public enum Phase: Sendable, Equatable {
+        case checking, removing(DockerStorageObject), checkingDisk, reclaiming
+    }
+
+    public let phase: Phase
+    public let removedCount: Int
+    public let objectCount: Int
+}
+
 public actor DockerStorageService {
     private let platform: any DockerStorageOperating
     private let store: any RecordStore
@@ -145,11 +155,13 @@ public actor DockerStorageService {
         try store.write("docker-storage-plans", id: plan.id, data: Codec.encode(plan))
         return plan
     }
-    public func execute(_ reviewed: DockerStoragePlan) throws -> DockerStorageReceipt {
+    public func execute(_ reviewed: DockerStoragePlan, progress: @Sendable (DockerStorageProgress) -> Void = { _ in }) throws -> DockerStorageReceipt {
         let lease=try store.lock(); defer { lease.release() }
         guard let data=try store.read("docker-storage-plans", id: reviewed.id), data == (try Codec.encode(reviewed)),
               reviewed.digest == (try reviewed.calculatedDigest()), reviewed.expiresAt > now(),
               try store.read("docker-storage-intents", id: reviewed.id) == nil else { throw ShouError("confirmation_required", "Docker cleanup expired, changed or was already started.") }
+        let total=reviewed.objects.count
+        progress(.init(phase: .checking, removedCount: 0, objectCount: total))
         let initial=try platform.observe(context: reviewed.scan.inventory.context.name)
         guard initial.sameBackend(as: reviewed.scan.inventory), reviewed.objects.allSatisfy({ object in initial.objects.contains { $0 == object && $0.blockingReason == nil } }),
               !reviewed.reclaimDisk || initial.reclamation?.fingerprint == reviewed.scan.inventory.reclamation?.fingerprint else {
@@ -170,6 +182,7 @@ public actor DockerStorageService {
             do {
                 let object=receipt.items[index].object
                 receipt.items[index].state="removing"; try save()
+                progress(.init(phase: .removing(object), removedCount: index, objectCount: total))
                 try platform.remove(object, inventory: initial, cacheBefore: reviewed.scan.createdAt)
                 receipt.items[index].state="removed"; try save()
             } catch {
@@ -183,10 +196,12 @@ public actor DockerStorageService {
         if reviewed.reclaimDisk && receipt.state == "executing" && receipt.items.allSatisfy({ $0.state == "removed" }) {
             do {
                 guard !Task.isCancelled else { throw ShouError("cancelled", "Disk reclamation did not start.") }
+                progress(.init(phase: .checkingDisk, removedCount: total, objectCount: total))
                 let current=try platform.observe(context: initial.context.name)
                 guard current.sameBackend(as: initial), let evidence=current.reclamation,
                       evidence.fingerprint == initial.reclamation?.fingerprint else { throw ShouError("plan_stale", "The virtual disk changed before reclamation.") }
                 receipt.diskBefore=evidence; receipt.diskState="reclaiming"; try save()
+                progress(.init(phase: .reclaiming, removedCount: total, objectCount: total))
                 receipt.diskAfter=try platform.reclaim(evidence, inventory: current)
                 receipt.diskState="completed"; try save()
             } catch {

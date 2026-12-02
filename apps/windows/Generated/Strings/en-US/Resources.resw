@@ -93,6 +93,9 @@
   <data name="s995561eb2d74030a8d16c6ce" xml:space="preserve">
     <value>{0} matching, {1} protected, {2} outside conditions</value>
   </data>
+  <data name="s54a06290b50e13a46df243a0" xml:space="preserve">
+    <value>{0} of {1} Docker objects removed</value>
+  </data>
   <data name="sa27e3ae01c93934682ebc6c7" xml:space="preserve">
     <value>{0} of {1} applications checked</value>
   </data>
@@ -504,6 +507,12 @@
   <data name="sa5c1b673e858430fe643981f" xml:space="preserve">
     <value>Allocated sizes are estimates. Hard-link attribution, shared blocks and sparse files can affect changes; these values are not reclaimable space. An item seen in only one analysis is not proof of creation or deletion.</value>
   </data>
+  <data name="s9837b86b9e7539bc54d0828a" xml:space="preserve">
+    <value>Allocated space after compaction</value>
+  </data>
+  <data name="s783d8941b49fd87642152c01" xml:space="preserve">
+    <value>Allocated space before compaction</value>
+  </data>
   <data name="sca2950310f3b8a3e48c3c90e" xml:space="preserve">
     <value>Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access.</value>
   </data>
@@ -707,6 +716,9 @@
   </data>
   <data name="s7a99302927db852c83229ba4" xml:space="preserve">
     <value>Application processes and helpers could not be verified.</value>
+  </data>
+  <data name="s9d71b760f00d8e235eb1e724" xml:space="preserve">
+    <value>Application quit results</value>
   </data>
   <data name="sff7f9ab4bad1b3dcbe54ef15" xml:space="preserve">
     <value>Application registrations could not be loaded. Try refreshing the list.</value>
@@ -1242,6 +1254,9 @@
   <data name="s75e4d1797214185a4b0a4908" xml:space="preserve">
     <value>Check that the home volume is available, then run diagnostics again.</value>
   </data>
+  <data name="s4d5bc4c81a155f69ad84286b" xml:space="preserve">
+    <value>Check the SQLite database again before compacting it.</value>
+  </data>
   <data name="safdecda74b071d2364b68b5f" xml:space="preserve">
     <value>Check the database name, account, character set and selected instance.</value>
   </data>
@@ -1256,6 +1271,9 @@
   </data>
   <data name="s27567d52078d85b4115d289c" xml:space="preserve">
     <value>Checking Docker storage…</value>
+  </data>
+  <data name="s5e9e765cee1cbd565b750595" xml:space="preserve">
+    <value>Checking SQLite storage…</value>
   </data>
   <data name="s00e84ea9ffa8190764315589" xml:space="preserve">
     <value>Checking Service…</value>
@@ -1286,6 +1304,9 @@
   </data>
   <data name="s066e53fd3dbe7ac8fa446133" xml:space="preserve">
     <value>Checking system facts…</value>
+  </data>
+  <data name="s7fbfbb4f500518b7f81b708f" xml:space="preserve">
+    <value>Checking the virtual disk…</value>
   </data>
   <data name="s91851cac103edeaa370ea867" xml:space="preserve">
     <value>Checking tool-managed storage…</value>
@@ -1478,6 +1499,9 @@
   </data>
   <data name="se7e36e96a3f6361090a832a3" xml:space="preserve">
     <value>Clean Permanently</value>
+  </data>
+  <data name="s02b9da8b1c33e075bb65339d" xml:space="preserve">
+    <value>Clean Permanently and Reclaim Space</value>
   </data>
   <data name="s08c215b7b463916f7db70f46" xml:space="preserve">
     <value>Clean Permanently…</value>
@@ -1692,6 +1716,18 @@
   <data name="sc14da4f8739ec93153debea1" xml:space="preserve">
     <value>Common locations are found automatically. No project setup needed.</value>
   </data>
+  <data name="s5310fb94447ac3020a6203fd" xml:space="preserve">
+    <value>Compact Database</value>
+  </data>
+  <data name="s505303080671afef1a1702bf" xml:space="preserve">
+    <value>Compacting SQLite database…</value>
+  </data>
+  <data name="sf54496dba2a938656ebb62cc" xml:space="preserve">
+    <value>Compaction could change internal row IDs or affect virtual tables.</value>
+  </data>
+  <data name="s79e3a368adbdd3783f6f5f40" xml:space="preserve">
+    <value>Compaction reorganizes the database and preserves its records. Quit the owning app before continuing.</value>
+  </data>
   <data name="s1774b1a3bf4e551817ed20ee" xml:space="preserve">
     <value>Compare Analyses</value>
   </data>
@@ -1893,6 +1929,9 @@
   <data name="s8d525e5f158b9afe05f3122a" xml:space="preserve">
     <value>Copied</value>
   </data>
+  <data name="s115b90d274982ededd7f8c21" xml:space="preserve">
+    <value>Copy AI Cleanup Prompt</value>
+  </data>
   <data name="s0e0269180969ded37668c242" xml:space="preserve">
     <value>Copy Path</value>
   </data>
@@ -1923,6 +1962,9 @@
   <data name="sc1ae3d9cbdb129d9fc30dcd4" xml:space="preserve">
     <value>Could not copy analysis.</value>
   </data>
+  <data name="saef19eebfe6420a142d06d63" xml:space="preserve">
+    <value>Could not copy the Docker cleanup prompt.</value>
+  </data>
   <data name="sdb56d9bff47abb86661194c8" xml:space="preserve">
     <value>Could not inspect</value>
   </data>
@@ -1934,6 +1976,9 @@
   </data>
   <data name="s236f6cf769120523d8d8b426" xml:space="preserve">
     <value>Could not verify</value>
+  </data>
+  <data name="s0023af7569190c695b48bd8a" xml:space="preserve">
+    <value>Could not verify that the app quit. Quit it manually and scan again.</value>
   </data>
   <data name="sf20d6e042b954bf66164ad3a" xml:space="preserve">
     <value>Counter unavailable or source changed.</value>
@@ -2118,6 +2163,9 @@
   <data name="s963f33bca2cb22cee1cb54cf" xml:space="preserve">
     <value>Delete Permanently…</value>
   </data>
+  <data name="s2dd7e12180cb6dcf5f41d504" xml:space="preserve">
+    <value>Delete finished cleanup records together with their file lists.</value>
+  </data>
   <data name="s1d0725f13210c10bffba0e77" xml:space="preserve">
     <value>Delete reviewed records</value>
   </data>
@@ -2129,6 +2177,9 @@
   </data>
   <data name="s9ce78fe395f3890fdd15e846" xml:space="preserve">
     <value>Delete…</value>
+  </data>
+  <data name="s891d5a242dcc4a629d15cb09" xml:space="preserve">
+    <value>Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results.</value>
   </data>
   <data name="sbff8493cf1faa1f713d27d53" xml:space="preserve">
     <value>Deno dependency cache</value>
@@ -2490,6 +2541,9 @@
   <data name="sec19b7317b8d861407a8c9e4" xml:space="preserve">
     <value>Estimated Space to Free</value>
   </data>
+  <data name="sed8469895b968b502c46e5e3" xml:space="preserve">
+    <value>Estimated unused pages</value>
+  </data>
   <data name="sc86b3ce106b33e99c5c6c10d" xml:space="preserve">
     <value>Every cleanup, accounted for.</value>
   </data>
@@ -2693,6 +2747,9 @@
   </data>
   <data name="s713c59c45f9529177bff6f5c" xml:space="preserve">
     <value>Finish Setup…</value>
+  </data>
+  <data name="sdc83c2d83dcd0763b18c8c3d" xml:space="preserve">
+    <value>Finished Cleanup History</value>
   </data>
   <data name="sba5ada7b9ecb9be47147f2e2" xml:space="preserve">
     <value>Finishing cleanup…</value>
@@ -3215,6 +3272,9 @@
   </data>
   <data name="s049586c375bf3e3ee60e225d" xml:space="preserve">
     <value>Installers may request administrator approval, close applications, or change their data. Shou does not restart Windows or restore an upgrade.</value>
+  </data>
+  <data name="s73a1caf3a7414648f62acb98" xml:space="preserve">
+    <value>Installing {0} with Homebrew…</value>
   </data>
   <data name="sa26cdb062010484a666a8e36" xml:space="preserve">
     <value>Instance Groups</value>
@@ -5214,8 +5274,14 @@
   <data name="sbb1e529fa4a4ae97ebdb37ac" xml:space="preserve">
     <value>Reclaim Disk Space</value>
   </data>
+  <data name="sa263856f72e76e9a995479f4" xml:space="preserve">
+    <value>Reclaim virtual disk space</value>
+  </data>
   <data name="s116a8fba4652545e8ede2df8" xml:space="preserve">
     <value>Reclaim virtual disk space after cleanup</value>
+  </data>
+  <data name="sc09ae3f9606043c329e83905" xml:space="preserve">
+    <value>Reclaiming virtual disk space…</value>
   </data>
   <data name="sd70604e8430461372849bbd1" xml:space="preserve">
     <value>Recommended</value>
@@ -5375,6 +5441,9 @@
   </data>
   <data name="s3836d2eb12b64f8836600b39" xml:space="preserve">
     <value>Remove this location and its rule settings? Files and imported rules are kept.</value>
+  </data>
+  <data name="s6188f5e9e16823c7739dc183" xml:space="preserve">
+    <value>Removing Docker objects…</value>
   </data>
   <data name="sf0eee271208ea0aba07c47ee" xml:space="preserve">
     <value>Removing a stopped container permanently deletes its writable files. Its volumes are kept.</value>
@@ -5559,8 +5628,14 @@
   <data name="sb429df84ffe9cf952cc64bd6" xml:space="preserve">
     <value>Review Rebuild Evidence with Jev</value>
   </data>
+  <data name="s69071a93556db5118ceeb9d3" xml:space="preserve">
+    <value>Review Record Cleanup…</value>
+  </data>
   <data name="s7535a0a072a5803fdd959ea8" xml:space="preserve">
     <value>Review Rules</value>
+  </data>
+  <data name="s13c393683517ba6cc3403cc4" xml:space="preserve">
+    <value>Review SQLite Storage…</value>
   </data>
   <data name="s46fb9aa307e26a5cb38db99f" xml:space="preserve">
     <value>Review Selected Items</value>
@@ -5687,6 +5762,9 @@
   </data>
   <data name="sbce1120ad74fd688c9a2a5df" xml:space="preserve">
     <value>Review the project cache contents and stop Python, test and analysis tasks first. Tracked files, credentials and source remain protected.</value>
+  </data>
+  <data name="s4d259fdc129d50f1971b15c7" xml:space="preserve">
+    <value>Review the selected records before removing them.</value>
   </data>
   <data name="sd5b8f769cea97ad65ed440b9" xml:space="preserve">
     <value>Review the tool's current state before trying again. The previous operation may have changed data.</value>
@@ -5822,6 +5900,21 @@
   </data>
   <data name="s94ece6d750f221987384d6e2" xml:space="preserve">
     <value>SQL exports failed. Incomplete files remain marked .partial.</value>
+  </data>
+  <data name="s2aa21392767e9af9b056da24" xml:space="preserve">
+    <value>SQLite Storage</value>
+  </data>
+  <data name="sddb414108c27acd100e628e7" xml:space="preserve">
+    <value>SQLite compaction needs up to twice the database size in free space.</value>
+  </data>
+  <data name="sa0e0b2a22c4b82f01252d24a" xml:space="preserve">
+    <value>SQLite compaction requires a local volume.</value>
+  </data>
+  <data name="s03531f2662a6dbe1cbe09ef6" xml:space="preserve">
+    <value>SQLite could not complete the requested operation.</value>
+  </data>
+  <data name="sb5d562d959ea108bfcd3b780" xml:space="preserve">
+    <value>SQLite maintenance requires one ordinary, unlinked file.</value>
   </data>
   <data name="sd69715933d1d2cead3199640" xml:space="preserve">
     <value>Safari caches</value>
@@ -7230,6 +7323,9 @@
   <data name="s3d34cb6bd97b71b4bfc1a108" xml:space="preserve">
     <value>The MySQL operation could not be verified. Check the selected instance and its permissions.</value>
   </data>
+  <data name="s1d3f20d4d6baaad6a89b90df" xml:space="preserve">
+    <value>The SQLite database changed. Check it again.</value>
+  </data>
   <data name="s9658739be4b55982b45e8737" xml:space="preserve">
     <value>The Skill contains an oversized file.</value>
   </data>
@@ -7292,6 +7388,9 @@
   </data>
   <data name="sed97c2e6dbe1a4205bbd930a" xml:space="preserve">
     <value>The configuration file could not be read. Select its exact path or check access permissions.</value>
+  </data>
+  <data name="sd4e6d5ffce61730cd3f69ab7" xml:space="preserve">
+    <value>The database has no unused SQLite pages to reclaim.</value>
   </data>
   <data name="s592b72a4479da5ee2aca499f" xml:space="preserve">
     <value>The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion.</value>
@@ -7674,6 +7773,9 @@
   <data name="sf370d0f6a9ea130ef5c1dccd" xml:space="preserve">
     <value>These observations describe this check only. Unknown outcomes stay blocked; review History before any confirmed action.</value>
   </data>
+  <data name="sc4f0af397f1422795bba3ae1" xml:space="preserve">
+    <value>This SQLite database is protected.</value>
+  </data>
   <data name="sd594b604267bf047da687ee8" xml:space="preserve">
     <value>This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once.</value>
   </data>
@@ -7713,8 +7815,17 @@
   <data name="s2d908efb903f3430d601d4f3" xml:space="preserve">
     <value>This configuration is read-only.</value>
   </data>
+  <data name="s3b98b1998e7c8e332445d775" xml:space="preserve">
+    <value>This database is busy. Quit its application and check again.</value>
+  </data>
+  <data name="s27b1026650a963df51dfb28b" xml:space="preserve">
+    <value>This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date.</value>
+  </data>
   <data name="sd5dc3fd03a8e2f6a52d8e9b3" xml:space="preserve">
     <value>This directory still exceeds the scan limit.</value>
+  </data>
+  <data name="sf8792e5f5ab07683fde5fcea" xml:space="preserve">
+    <value>This file is not a supported SQLite database.</value>
   </data>
   <data name="s24b688976164e0daf9c0247d" xml:space="preserve">
     <value>This file is read-only. Shou will not change its ownership or permissions.</value>
@@ -8021,6 +8132,9 @@
   </data>
   <data name="se5e2fc29514718ce5ecb606f" xml:space="preserve">
     <value>Uninstall was not confirmed. Review this installation again to prepare a new plan.</value>
+  </data>
+  <data name="se27dbd183f36a8abdc218993" xml:space="preserve">
+    <value>Uninstalling {0} with Homebrew…</value>
   </data>
   <data name="s9eeb21d39b7fbd9404d90958" xml:space="preserve">
     <value>Unity Hub caches</value>

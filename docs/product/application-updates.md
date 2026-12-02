@@ -72,7 +72,7 @@ Users review an exact selection and its installation effects before confirming a
 
 ### macOS: Homebrew and mise
 
-Software Updates under Applications offers Homebrew and mise sources, separate from the installed-app list; checking starts only when clicked. The managed views offer a package list, search, update filtering, single-package review and selected/all-eligible review. Review All freezes the displayed inventory's eligible targets; execution still supplies an explicit package token for each command. It never invokes an unrestricted all-package upgrade. The review replaces the working selection inline and uses one Confirm Upgrade action.
+Software Updates under Applications offers Homebrew and mise sources. A check starts on request and runs in the background, so users can search and navigate while upgrade controls wait for the result. Switching sources discards any in-flight result from the previous source. Review All freezes the displayed inventory's eligible targets and execution supplies an explicit package token for each command. The review replaces the working selection inline and uses one Confirm Upgrade action.
 
 | Provider | Inventory and target scope | Upgrade boundary |
 | --- | --- | --- |

@@ -93,6 +93,9 @@
   <data name="s995561eb2d74030a8d16c6ce" xml:space="preserve">
     <value>{0} 项符合条件，{1} 项受保护，{2} 项条件不符</value>
   </data>
+  <data name="s54a06290b50e13a46df243a0" xml:space="preserve">
+    <value>已移除 {0} / {1} 个 Docker 对象</value>
+  </data>
   <data name="sa27e3ae01c93934682ebc6c7" xml:space="preserve">
     <value>已检查 {0} / {1} 个应用</value>
   </data>
@@ -504,6 +507,12 @@
   <data name="sa5c1b673e858430fe643981f" xml:space="preserve">
     <value>分配容量为估算值。硬链接归属、共享块和稀疏文件可能影响差值；这些数值不代表可释放空间。仅在一次分析中出现不证明项目被创建或删除。</value>
   </data>
+  <data name="s9837b86b9e7539bc54d0828a" xml:space="preserve">
+    <value>压缩后实际占用</value>
+  </data>
+  <data name="s783d8941b49fd87642152c01" xml:space="preserve">
+    <value>压缩前实际占用</value>
+  </data>
   <data name="sca2950310f3b8a3e48c3c90e" xml:space="preserve">
     <value>在“完全磁盘访问”中允许 Shou，然后重新检查应用。文件访问权限也可能造成限制。</value>
   </data>
@@ -707,6 +716,9 @@
   </data>
   <data name="s7a99302927db852c83229ba4" xml:space="preserve">
     <value>无法验证应用进程与辅助程序。</value>
+  </data>
+  <data name="s9d71b760f00d8e235eb1e724" xml:space="preserve">
+    <value>应用退出结果</value>
   </data>
   <data name="sff7f9ab4bad1b3dcbe54ef15" xml:space="preserve">
     <value>无法加载应用注册记录，请刷新重试。</value>
@@ -1242,6 +1254,9 @@
   <data name="s75e4d1797214185a4b0a4908" xml:space="preserve">
     <value>请检查用户目录所在磁盘是否可用，然后重新诊断。</value>
   </data>
+  <data name="s4d5bc4c81a155f69ad84286b" xml:space="preserve">
+    <value>请重新检查数据库后再压缩。</value>
+  </data>
   <data name="safdecda74b071d2364b68b5f" xml:space="preserve">
     <value>请检查数据库名称、账号、字符集和所选实例。</value>
   </data>
@@ -1256,6 +1271,9 @@
   </data>
   <data name="s27567d52078d85b4115d289c" xml:space="preserve">
     <value>正在检查 Docker 存储…</value>
+  </data>
+  <data name="s5e9e765cee1cbd565b750595" xml:space="preserve">
+    <value>正在检查 SQLite 存储…</value>
   </data>
   <data name="s00e84ea9ffa8190764315589" xml:space="preserve">
     <value>正在检查服务…</value>
@@ -1286,6 +1304,9 @@
   </data>
   <data name="s066e53fd3dbe7ac8fa446133" xml:space="preserve">
     <value>正在检查系统信息…</value>
+  </data>
+  <data name="s7fbfbb4f500518b7f81b708f" xml:space="preserve">
+    <value>正在核验虚拟磁盘…</value>
   </data>
   <data name="s91851cac103edeaa370ea867" xml:space="preserve">
     <value>正在检查工具管理的空间…</value>
@@ -1478,6 +1499,9 @@
   </data>
   <data name="se7e36e96a3f6361090a832a3" xml:space="preserve">
     <value>永久清理</value>
+  </data>
+  <data name="s02b9da8b1c33e075bb65339d" xml:space="preserve">
+    <value>永久清理并回收空间</value>
   </data>
   <data name="s08c215b7b463916f7db70f46" xml:space="preserve">
     <value>永久清理…</value>
@@ -1692,6 +1716,18 @@
   <data name="sc14da4f8739ec93153debea1" xml:space="preserve">
     <value>自动发现常用位置，无需逐个添加项目。</value>
   </data>
+  <data name="s5310fb94447ac3020a6203fd" xml:space="preserve">
+    <value>压缩数据库</value>
+  </data>
+  <data name="s505303080671afef1a1702bf" xml:space="preserve">
+    <value>正在压缩 SQLite 数据库…</value>
+  </data>
+  <data name="sf54496dba2a938656ebb62cc" xml:space="preserve">
+    <value>压缩可能改变内部行 ID 或影响虚拟表，已保留此数据库。</value>
+  </data>
+  <data name="s79e3a368adbdd3783f6f5f40" xml:space="preserve">
+    <value>压缩会重整数据库并保留记录。请先退出使用此数据库的应用。</value>
+  </data>
   <data name="s1774b1a3bf4e551817ed20ee" xml:space="preserve">
     <value>比较空间分析</value>
   </data>
@@ -1893,6 +1929,9 @@
   <data name="s8d525e5f158b9afe05f3122a" xml:space="preserve">
     <value>已复制</value>
   </data>
+  <data name="s115b90d274982ededd7f8c21" xml:space="preserve">
+    <value>复制 AI 清理提示词</value>
+  </data>
   <data name="s0e0269180969ded37668c242" xml:space="preserve">
     <value>复制路径</value>
   </data>
@@ -1923,6 +1962,9 @@
   <data name="sc1ae3d9cbdb129d9fc30dcd4" xml:space="preserve">
     <value>无法复制分析结果。</value>
   </data>
+  <data name="saef19eebfe6420a142d06d63" xml:space="preserve">
+    <value>无法复制 Docker 清理提示词。</value>
+  </data>
   <data name="sdb56d9bff47abb86661194c8" xml:space="preserve">
     <value>无法检查</value>
   </data>
@@ -1934,6 +1976,9 @@
   </data>
   <data name="s236f6cf769120523d8d8b426" xml:space="preserve">
     <value>无法核验</value>
+  </data>
+  <data name="s0023af7569190c695b48bd8a" xml:space="preserve">
+    <value>无法确认应用已退出。请手动退出后重新扫描。</value>
   </data>
   <data name="sf20d6e042b954bf66164ad3a" xml:space="preserve">
     <value>计数器不可用或来源已改变。</value>
@@ -2118,6 +2163,9 @@
   <data name="s963f33bca2cb22cee1cb54cf" xml:space="preserve">
     <value>永久删除…</value>
   </data>
+  <data name="s2dd7e12180cb6dcf5f41d504" xml:space="preserve">
+    <value>清理已完成的操作记录及其文件清单。</value>
+  </data>
   <data name="s1d0725f13210c10bffba0e77" xml:space="preserve">
     <value>删除已审阅记录</value>
   </data>
@@ -2129,6 +2177,9 @@
   </data>
   <data name="s9ce78fe395f3890fdd15e846" xml:space="preserve">
     <value>删除…</value>
+  </data>
+  <data name="s891d5a242dcc4a629d15cb09" xml:space="preserve">
+    <value>删除索引时会一并清理对应的扫描记录。重新扫描后可继续查看空间占用。</value>
   </data>
   <data name="sbff8493cf1faa1f713d27d53" xml:space="preserve">
     <value>Deno 依赖缓存</value>
@@ -2490,6 +2541,9 @@
   <data name="sec19b7317b8d861407a8c9e4" xml:space="preserve">
     <value>预计可释放</value>
   </data>
+  <data name="sed8469895b968b502c46e5e3" xml:space="preserve">
+    <value>空闲页估算</value>
+  </data>
   <data name="sc86b3ce106b33e99c5c6c10d" xml:space="preserve">
     <value>每次整理，都有记录。</value>
   </data>
@@ -2693,6 +2747,9 @@
   </data>
   <data name="s713c59c45f9529177bff6f5c" xml:space="preserve">
     <value>完善设置…</value>
+  </data>
+  <data name="sdc83c2d83dcd0763b18c8c3d" xml:space="preserve">
+    <value>已完成的清理历史</value>
   </data>
   <data name="sba5ada7b9ecb9be47147f2e2" xml:space="preserve">
     <value>正在整理清理结果…</value>
@@ -3215,6 +3272,9 @@
   </data>
   <data name="s049586c375bf3e3ee60e225d" xml:space="preserve">
     <value>安装程序可能请求管理员授权、关闭应用或更改应用数据。Shou 不会自动重启 Windows，也无法恢复升级前的版本。</value>
+  </data>
+  <data name="s73a1caf3a7414648f62acb98" xml:space="preserve">
+    <value>正在通过 Homebrew 安装 {0}…</value>
   </data>
   <data name="sa26cdb062010484a666a8e36" xml:space="preserve">
     <value>实例组</value>
@@ -5214,8 +5274,14 @@
   <data name="sbb1e529fa4a4ae97ebdb37ac" xml:space="preserve">
     <value>回收磁盘空间</value>
   </data>
+  <data name="sa263856f72e76e9a995479f4" xml:space="preserve">
+    <value>回收虚拟磁盘空间</value>
+  </data>
   <data name="s116a8fba4652545e8ede2df8" xml:space="preserve">
     <value>清理后回收虚拟磁盘空间</value>
+  </data>
+  <data name="sc09ae3f9606043c329e83905" xml:space="preserve">
+    <value>正在回收虚拟磁盘空间…</value>
   </data>
   <data name="sd70604e8430461372849bbd1" xml:space="preserve">
     <value>推荐</value>
@@ -5375,6 +5441,9 @@
   </data>
   <data name="s3836d2eb12b64f8836600b39" xml:space="preserve">
     <value>是否移除此位置及其规则设置？文件和已导入的规则会保留。</value>
+  </data>
+  <data name="s6188f5e9e16823c7739dc183" xml:space="preserve">
+    <value>正在移除 Docker 对象…</value>
   </data>
   <data name="sf0eee271208ea0aba07c47ee" xml:space="preserve">
     <value>删除停止的容器会永久删除其可写文件，关联卷保留。</value>
@@ -5559,8 +5628,14 @@
   <data name="sb429df84ffe9cf952cc64bd6" xml:space="preserve">
     <value>使用 Jev 复核重建证据</value>
   </data>
+  <data name="s69071a93556db5118ceeb9d3" xml:space="preserve">
+    <value>审阅记录清理…</value>
+  </data>
   <data name="s7535a0a072a5803fdd959ea8" xml:space="preserve">
     <value>审阅规则</value>
+  </data>
+  <data name="s13c393683517ba6cc3403cc4" xml:space="preserve">
+    <value>检查 SQLite 存储…</value>
   </data>
   <data name="s46fb9aa307e26a5cb38db99f" xml:space="preserve">
     <value>审阅所选项目</value>
@@ -5687,6 +5762,9 @@
   </data>
   <data name="sbce1120ad74fd688c9a2a5df" xml:space="preserve">
     <value>请检查项目缓存内容，并先停止 Python、测试与分析任务。版本控制中的文件、凭据和源码会受到保护。</value>
+  </data>
+  <data name="s4d259fdc129d50f1971b15c7" xml:space="preserve">
+    <value>请先审阅本次要删除的记录。</value>
   </data>
   <data name="sd5b8f769cea97ad65ed440b9" xml:space="preserve">
     <value>请先检查工具当前状态，再重试。上次操作可能已更改部分数据。</value>
@@ -5822,6 +5900,21 @@
   </data>
   <data name="s94ece6d750f221987384d6e2" xml:space="preserve">
     <value>SQL 导出失败，不完整文件保留 .partial 标记。</value>
+  </data>
+  <data name="s2aa21392767e9af9b056da24" xml:space="preserve">
+    <value>SQLite 存储</value>
+  </data>
+  <data name="sddb414108c27acd100e628e7" xml:space="preserve">
+    <value>压缩需要最多相当于数据库大小两倍的可用空间。</value>
+  </data>
+  <data name="sa0e0b2a22c4b82f01252d24a" xml:space="preserve">
+    <value>SQLite 压缩需要本地磁盘。</value>
+  </data>
+  <data name="s03531f2662a6dbe1cbe09ef6" xml:space="preserve">
+    <value>SQLite 未能完成本次操作。</value>
+  </data>
+  <data name="sb5d562d959ea108bfcd3b780" xml:space="preserve">
+    <value>SQLite 维护需要单个无硬链接的普通文件。</value>
   </data>
   <data name="sd69715933d1d2cead3199640" xml:space="preserve">
     <value>Safari 缓存</value>
@@ -7230,6 +7323,9 @@
   <data name="s3d34cb6bd97b71b4bfc1a108" xml:space="preserve">
     <value>无法核验 MySQL 操作，请检查所选实例及账号权限。</value>
   </data>
+  <data name="s1d3f20d4d6baaad6a89b90df" xml:space="preserve">
+    <value>SQLite 数据库已变化，请重新检查。</value>
+  </data>
   <data name="s9658739be4b55982b45e8737" xml:space="preserve">
     <value>Skill 中的文件超过大小上限。</value>
   </data>
@@ -7292,6 +7388,9 @@
   </data>
   <data name="sed97c2e6dbe1a4205bbd930a" xml:space="preserve">
     <value>无法读取配置文件，请选择文件或检查访问权限。</value>
+  </data>
+  <data name="sd4e6d5ffce61730cd3f69ab7" xml:space="preserve">
+    <value>当前没有可回收的 SQLite 空闲页。</value>
   </data>
   <data name="s592b72a4479da5ee2aca499f" xml:space="preserve">
     <value>决策服务接收限定范围的相对元数据和保留回答。优先本地处理，仅在需要开放式理解时升级到主模型。两种服务均不能授权删除。</value>
@@ -7674,6 +7773,9 @@
   <data name="sf370d0f6a9ea130ef5c1dccd" xml:space="preserve">
     <value>结果仅反映本次核验。不确定的操作仍被阻止，后续操作须在历史中单独审阅并确认。</value>
   </data>
+  <data name="sc4f0af397f1422795bba3ae1" xml:space="preserve">
+    <value>此 SQLite 数据库受保护。</value>
+  </data>
   <data name="sd594b604267bf047da687ee8" xml:space="preserve">
     <value>此操作影响当前选中的数据库。多个 SQL 步骤不构成事务，失败时可能已有部分变更。请求两分钟内有效，仅使用一次。</value>
   </data>
@@ -7713,8 +7815,17 @@
   <data name="s2d908efb903f3430d601d4f3" xml:space="preserve">
     <value>此配置为只读。</value>
   </data>
+  <data name="s3b98b1998e7c8e332445d775" xml:space="preserve">
+    <value>数据库正在使用。请退出所属应用后重新检查。</value>
+  </data>
+  <data name="s27b1026650a963df51dfb28b" xml:space="preserve">
+    <value>数据库使用 WAL 或存在 SQLite 日志文件。当前估算仅来自主文件，暂不可压缩。</value>
+  </data>
   <data name="sd5dc3fd03a8e2f6a52d8e9b3" xml:space="preserve">
     <value>此目录仍超出扫描限制。</value>
+  </data>
+  <data name="sf8792e5f5ab07683fde5fcea" xml:space="preserve">
+    <value>无法识别为受支持的 SQLite 数据库。</value>
   </data>
   <data name="s24b688976164e0daf9c0247d" xml:space="preserve">
     <value>此文件为只读，Shou 不会更改其所有者或权限。</value>
@@ -8021,6 +8132,9 @@
   </data>
   <data name="se5e2fc29514718ce5ecb606f" xml:space="preserve">
     <value>尚未确认卸载。请重新审阅此安装并准备新计划。</value>
+  </data>
+  <data name="se27dbd183f36a8abdc218993" xml:space="preserve">
+    <value>正在通过 Homebrew 卸载 {0}…</value>
   </data>
   <data name="s9eeb21d39b7fbd9404d90958" xml:space="preserve">
     <value>Unity Hub 缓存</value>

@@ -81,6 +81,8 @@ struct CleanupCompletion: Identifiable {
     var commonReview=CleanupReview()
     var commonSelection=Set<String>()
     var commonKept=Set<String>()
+    var cleanupApplicationCloseResults: [ApplicationCloseResult]=[]
+    var cleanupApplicationCloseIssue: String?
     private var commonRefinements: [CleanupTargetRefinement]=[]
     var scanningCleanupPath: String?
     var cleanupScanScope=CleanupScanScope.standard
@@ -146,6 +148,7 @@ struct CleanupCompletion: Identifiable {
     var isExecuting=false
     var stopRequested=false
     var executionProgress: ExecutionProgress?
+    var dockerStorageProgress: DockerStorageProgress?
     private(set) var executionAction="permanent"
     private var executionOperation=UUID()
     var error: String? { didSet { accessRecovery=nil } }
@@ -211,6 +214,8 @@ struct CleanupCompletion: Identifiable {
         case "restore": t("Restoring selected items…")
         case "privacy": t("Cleaning browser privacy…")
         case "tool": t("Cleaning tool-managed storage…")
+        case "docker": t("Docker storage")
+        case "sqlite": t("Compacting SQLite database…")
         default: t("Permanently removing selected items…")
         }
     }
@@ -447,6 +452,7 @@ struct CleanupCompletion: Identifiable {
             return
         }
         busy=true; scanning=true; stopRequested=false; scanProgress=nil; scanningLocation=nil; systemResult=nil; commonReview=CleanupReview(); commonSelection=[]; commonKept=[]; commonRefinements=[]
+        cleanupApplicationCloseResults=[]; cleanupApplicationCloseIssue=nil
         statusKey="Preparing common app scan…"
         cleanupScanScope=scope; scanningCleanupPath=nil
         switch scope {
@@ -824,7 +830,7 @@ struct CleanupCompletion: Identifiable {
         commonSelection=Set(commonReview.sources.filter { $0.selectable && !commonKept.contains($0.id) && selectedPaths.contains($0.path) }.map(\.id))
         statusKey="Affected items refreshed. Review your selection to continue."
     }
-    func closeCleanupApplications(_ plan: ApplicationClosePlan) {
+    private func closeCleanupApplications(_ plan: ApplicationClosePlan) {
         guard let engine, !busy, let result=systemResult else { return }
         let identifiers=Set(plan.applications.compactMap(\.bundleIdentifier))
         let affected=commonReview.categories.flatMap(\.groups).filter { !identifiers.isDisjoint(with: $0.applicationBundleIdentifiers) }.flatMap(\.sources)
@@ -835,24 +841,31 @@ struct CleanupCompletion: Identifiable {
         task=Task {
             defer { busy=false; scanning=false; scanningLocation=nil; scanningCleanupPath=nil; stopRequested=false }
             do {
-                let results=try await engine.closeApplications(planId: plan.id, confirmedDigest: plan.digest, controller: NativeApplicationClosing())
+                cleanupApplicationCloseResults=try await engine.closeApplications(planId: plan.id, confirmedDigest: plan.digest, controller: NativeApplicationClosing())
                 scanning=true; stopRequested=false; scanTitle="Refreshing affected cleanup locations…"; scanProgress=nil; scanningCleanupPath=nil; scanningLocation=nil
                 operationID=UUID()
                 try await updateScopedCleanup(engine: engine, roots: roots, selectedPaths: selectedPaths, previous: result)
-                let unresolved=results.filter { $0.state != "closed" }
-                if !unresolved.isEmpty { self.error=unresolved.map { $0.name + ": " + ($0.error ?? t("Still running. Save your work and quit the application.")) }.joined(separator: "\n") }
             } catch { if !Task.isCancelled { self.presentFailure(error) } }
         }
     }
     func closeSelectedCleanupApplications(_ applications: [ApplicationDefinition]) {
         guard let engine, !busy, !applications.isEmpty else { return }
         busy=true
+        cleanupApplicationCloseResults=[]; cleanupApplicationCloseIssue=nil
         task=Task {
             do {
                 let plan=try await engine.applicationClosePlan(applications: applications)
                 try Task.checkCancellation()
                 busy=false; closeCleanupApplications(plan)
-            } catch { busy=false; presentFailure(error) }
+            } catch {
+                busy=false
+                guard !Task.isCancelled else { return }
+                if (error as? ShouError)?.code == "application_activity_unavailable" {
+                    cleanupApplicationCloseIssue=error.localizedDescription
+                } else {
+                    presentFailure(error)
+                }
+            }
         }
     }
     func clearHistory(_ ids: [String], includeRecoverable: Bool) {
@@ -882,20 +895,48 @@ struct CleanupCompletion: Identifiable {
         completion: @escaping (Result<DockerStorageReceipt, Error>) -> Void) {
         guard !busy else { return }
         busy=true
-        let operation=beginExecution(total: plan.objects.count + (plan.reclaimDisk ? 1 : 0), action: "tool")
-        statusKey="Cleaning tool-managed storage…"
+        _=beginExecution(total: plan.objects.count + (plan.reclaimDisk ? 1 : 0), action: "docker")
+        let updates=AsyncStream<DockerStorageProgress>.makeStream(bufferingPolicy: .bufferingNewest(1))
         task=Task {
+            let display=Task { for await update in updates.stream { dockerStorageProgress=update } }
             defer {
+                dockerStorageProgress=nil
                 busy=false; isExecuting=false; stopRequested=false
-                space.restart(app: self); largeFiles.storage.restart(app: self)
             }
+            let outcome: Result<DockerStorageReceipt, Error>
             do {
-                let result=try await service.execute(plan)
+                let result=try await service.execute(plan) { updates.continuation.yield($0) }
                 operationHadError=result.state != "completed"
-                let processed=result.items.filter { !["pending", "removing"].contains($0.state) }.count + (result.diskState == nil ? 0 : 1)
-                updateExecutionProgress(.init(stage: "finalizing", processedCount: processed, itemCount: plan.objects.count + (plan.reclaimDisk ? 1 : 0)), operation: operation)
-                completion(.success(result))
-            } catch { operationHadError=true; completion(.failure(error)) }
+                space.markStorageMeasurementChanged()
+                largeFiles.storage.markStorageMeasurementChanged()
+                outcome = .success(result)
+            } catch {
+                operationHadError=true
+                outcome = .failure(error)
+            }
+            updates.continuation.finish()
+            await display.value
+            completion(outcome)
+        }
+    }
+    func executeSQLiteStorage(_ review: SQLiteStorageReview, completion: @escaping (Result<SQLiteStorageObservation, Error>) -> Void) {
+        guard !busy, let engine else { return }
+        busy=true
+        _=beginExecution(total: 1, action: "sqlite")
+        statusKey="Compacting SQLite database…"
+        task=Task {
+            defer { busy=false; isExecuting=false; stopRequested=false }
+            do {
+                let observation=try await engine.compactSQLiteStorage(review, platform: NativeSQLiteStorage())
+                space.markStorageMeasurementChanged()
+                largeFiles.storage.markStorageMeasurementChanged()
+                statusKey="Scan again to measure current disk usage."
+                completion(.success(observation))
+            } catch {
+                operationHadError=true
+                statusKey=""
+                completion(.failure(error))
+            }
         }
     }
     func executeApplicationOrphans(_ plan: ApplicationOrphanPlan) {
@@ -1090,7 +1131,7 @@ struct ContentView: View {
     @ViewBuilder private var presentedContent: some View {
         if ["developer-tools","ai-tools"].contains(model.section) || model.developerTools.executing || model.developerTools.configuration.mutating { DeveloperToolsView(model: model, session: model.developerTools).id(model.section) }
         else if model.packageUpdates.executing { PackageUpgradeProgressView(model: model, session: model.packageUpdates) }
-        else if model.isExecuting { ExecutionProgressView(model: model) }
+        else if model.isExecuting && !["sqlite", "docker"].contains(model.executionAction) { ExecutionProgressView(model: model) }
         else if let result=model.toolCompletion { ToolCleanupResultView(model: model, result: result) }
         else if let result=model.completion { CleanupResultView(model: model, result: result).id(result.id) }
         else { sectionContent }

@@ -53,6 +53,12 @@ private struct StorageAnalysisView: View {
             if let scan=session.scan { StorageComparisonView(model: model, scanId: scan.id, initialPath: session.path) }
         }
         .sheet(isPresented: $showingDockerStorage) { DockerStorageView(model: model) }
+        .sheet(item: $session.sqliteReviewNode) { node in
+            if let scan = session.scan { SQLiteStorageView(model: model, scan: scan, node: node) }
+        }
+        .sheet(isPresented: Binding(get: { session.recordMaintenanceScope != nil }, set: { if !$0 { session.recordMaintenanceScope = nil } })) {
+            if let scope = session.recordMaintenanceScope { RecordMaintenanceView(model: model, scope: scope) }
+        }
         .quickLookPreview($previewURL)
     }
     private var entry: some View {
@@ -231,11 +237,20 @@ private struct StorageAnalysisView: View {
         let mixed = !checked && session.selected.contains { $0.hasPrefix(node.path + "/") }
         let emphasized=session.focus == node.path || session.hovered == node.path
         return HStack(spacing: 10) {
-            SelectionCheckbox(state: checked ? .on : mixed ? .mixed : .off,
-                enabled: reason == nil && !model.busy, label: model.t("Select Item") + " " + node.name,
-                identifier: "storage.select." + node.path) { session.toggle(node, app: model) }
-                .frame(width: 18, height: 18)
-                .help(reason.map(model.t) ?? model.t("Select Item"))
+            if let scope = session.maintenanceScope(for: node) {
+                Button { session.recordMaintenanceScope = scope } label: {
+                    Image(systemName: "externaldrive.badge.minus").frame(width: 18, height: 18)
+                }.buttonStyle(.plain).foregroundStyle(ShouPalette.accent).disabled(model.busy)
+                    .help(model.t("Review Record Cleanup…"))
+                    .accessibilityLabel(model.t("Review Record Cleanup…") + " " + node.name)
+                    .accessibilityIdentifier("storage.review-records." + node.name)
+            } else {
+                SelectionCheckbox(state: checked ? .on : mixed ? .mixed : .off,
+                    enabled: reason == nil && !model.busy, label: model.t("Select Item") + " " + node.name,
+                    identifier: "storage.select." + node.path) { session.toggle(node, app: model) }
+                    .frame(width: 18, height: 18)
+                    .help(reason.map(model.t) ?? model.t("Select Item"))
+            }
             Image(nsImage: NSWorkspace.shared.icon(forFile: absolute(node.path))).resizable().frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
@@ -281,6 +296,11 @@ private struct StorageAnalysisView: View {
             HStack {
                 Image(systemName: "cursorarrow").foregroundStyle(ShouPalette.secondary)
                 Text(model.t("Click to inspect. Double-click a folder to open it.")).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+                Spacer()
+                if let path = session.focus, let focused = session.index.nodes[path] {
+                    SQLiteStorageAction(model: model, session: session, node: focused)
+                    RecordMaintenanceAction(model: model, session: session, node: focused)
+                }
             }
             if inspector, let path=session.focus, let node=session.index.nodes[path] {
                 Divider()
@@ -316,6 +336,8 @@ private struct StorageAnalysisView: View {
     @ViewBuilder private func actions(_ node: StorageNode) -> some View {
         Button(model.t("Reveal in Finder")) { session.reveal(node.path) }
         Button(model.t("Copy Path")) { session.copy(node.path) }
+        SQLiteStorageAction(model: model, session: session, node: node)
+        RecordMaintenanceAction(model: model, session: session, node: node)
         if node.kind == "directory" { Button(model.t("Open Directory")) { session.navigate(node.path) } }
         Divider()
         Button(model.t(session.isSelected(node.path) ? "Deselect Item" : "Select Item")) { session.toggle(node, app: model) }.disabled(session.reason(node) != nil || model.busy)
@@ -480,6 +502,8 @@ private struct StorageTreemap: View {
                                 Button(model.t("Reveal in Finder")) { session.reveal(node.path) }
                                 Button(model.t("Copy Path")) { session.copy(node.path) }
                                 Button(model.t("Quick Look")) { preview(node.path) }
+                                SQLiteStorageAction(model: model, session: session, node: node)
+                                RecordMaintenanceAction(model: model, session: session, node: node)
                                 Button(model.t(session.isSelected(node.path) ? "Deselect Item" : "Select Item")) { session.toggle(node, app: model) }.disabled(session.reason(node) != nil || model.busy)
                                 if node.kind == "directory" {
                                     Button(model.t("Open Directory")) { session.navigate(node.path) }

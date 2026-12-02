@@ -209,6 +209,13 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
             } catch { print("FAIL application closing: \(error)"); Foundation.exit(1) }
             return
         }
+        if Array(CommandLine.arguments.dropFirst()) == ["--sqlite-storage-only"] {
+            do {
+                try await sqliteStorageCompactsOnlyVerifiedDatabases()
+                print("SQLite storage fixture passed.")
+            } catch { print("FAIL SQLite storage: \(error)"); Foundation.exit(1) }
+            return
+        }
         if Array(CommandLine.arguments.dropFirst()) == ["--record-retention-only"] {
             do {
                 try await recordRetentionProtectsActivePlansAndRecoveryWithZeroQuota()
@@ -224,13 +231,14 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
         }
         if Array(CommandLine.arguments.dropFirst()) == ["--docker-storage-only"] {
             do {
+                try await dockerCleanupRequestIncludesBoundedReviewEvidence()
                 try await dockerStorageSeparatesExactObjectsVolumeConsentAndReclamation()
                 try await dockerStorageRejectsBackendChangesAndNeverReplaysUnknownRequests()
                 try await dockerStorageReclamationIsIndependentAndUnsupportedBackendsStayClosed()
                 try await dockerStorageDiskIdentityChangesAndUncertainTrimRemainRecorded()
                 try await dockerStorageExpiresBeforeDispatchWithoutInterruptingAnAuthorizedBatch()
                 try nativeDockerRemovalCommandsKeepExactIdentitiesAndProtectVmDirectories()
-                print("6/6 Docker exact selection, volume consent, backend/disk identity, confirmation lifetime, unknown outcomes, fixed commands and generated reclamation checks passed; no personal Docker data changed.")
+                print("7/7 Docker cleanup prompt, exact selection, volume consent, backend/disk identity, confirmation lifetime, unknown outcomes, fixed commands and generated reclamation checks passed.")
             } catch { print("FAIL Docker storage: \(error)"); Foundation.exit(1) }
             return
         }
@@ -876,6 +884,8 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
             ("System scan honors platform read capacity", { try await systemScanHonorsPlatformReadConcurrency() }),
             ("Native cleanup concurrency preserves generated filesystem evidence", { try await nativeCleanupConcurrencyPreservesRealFilesystemEvidence() }),
             ("Derived record retention preserves active plans and recovery", { try await recordRetentionProtectsActivePlansAndRecoveryWithZeroQuota() }),
+            ("SQLite compaction preserves records and blocks unsupported databases", { try await sqliteStorageCompactsOnlyVerifiedDatabases() }),
+            ("Docker cleanup request carries bounded review evidence and verified TRIM metrics", { try await dockerCleanupRequestIncludesBoundedReviewEvidence() }),
             ("Docker exact objects and volume consent remain separate from reclamation", { try await dockerStorageSeparatesExactObjectsVolumeConsentAndReclamation() }),
             ("Docker backend changes and unknown operations prevent replay", { try await dockerStorageRejectsBackendChangesAndNeverReplaysUnknownRequests() }),
             ("Docker disk reclamation works independently with closed backend gates", { try await dockerStorageReclamationIsIndependentAndUnsupportedBackendsStayClosed() }),

@@ -154,6 +154,11 @@
     "resource_id": "s995561eb2d74030a8d16c6ce",
     "text": "%lld matching, %lld protected, %lld outside conditions"
   },
+  "%lld of %lld Docker objects removed": {
+    "format": "{0} of {1} Docker objects removed",
+    "resource_id": "s54a06290b50e13a46df243a0",
+    "text": "%lld of %lld Docker objects removed"
+  },
   "%lld of %lld applications checked": {
     "format": "{0} of {1} applications checked",
     "resource_id": "sa27e3ae01c93934682ebc6c7",
@@ -839,6 +844,16 @@
     "resource_id": "sa5c1b673e858430fe643981f",
     "text": "Allocated sizes are estimates. Hard-link attribution, shared blocks and sparse files can affect changes; these values are not reclaimable space. An item seen in only one analysis is not proof of creation or deletion."
   },
+  "Allocated space after compaction": {
+    "format": "Allocated space after compaction",
+    "resource_id": "s9837b86b9e7539bc54d0828a",
+    "text": "Allocated space after compaction"
+  },
+  "Allocated space before compaction": {
+    "format": "Allocated space before compaction",
+    "resource_id": "s783d8941b49fd87642152c01",
+    "text": "Allocated space before compaction"
+  },
   "Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access.": {
     "format": "Allow Shou in Full Disk Access, then check this application again. File permissions may also restrict access.",
     "resource_id": "sca2950310f3b8a3e48c3c90e",
@@ -1178,6 +1193,11 @@
     "format": "Application processes and helpers could not be verified.",
     "resource_id": "s7a99302927db852c83229ba4",
     "text": "Application processes and helpers could not be verified."
+  },
+  "Application quit results": {
+    "format": "Application quit results",
+    "resource_id": "s9d71b760f00d8e235eb1e724",
+    "text": "Application quit results"
   },
   "Application registrations could not be loaded. Try refreshing the list.": {
     "format": "Application registrations could not be loaded. Try refreshing the list.",
@@ -2069,6 +2089,11 @@
     "resource_id": "s75e4d1797214185a4b0a4908",
     "text": "Check that the home volume is available, then run diagnostics again."
   },
+  "Check the SQLite database again before compacting it.": {
+    "format": "Check the SQLite database again before compacting it.",
+    "resource_id": "s4d5bc4c81a155f69ad84286b",
+    "text": "Check the SQLite database again before compacting it."
+  },
   "Check the database name, account, character set and selected instance.": {
     "format": "Check the database name, account, character set and selected instance.",
     "resource_id": "safdecda74b071d2364b68b5f",
@@ -2093,6 +2118,11 @@
     "format": "Checking Docker storage…",
     "resource_id": "s27567d52078d85b4115d289c",
     "text": "Checking Docker storage…"
+  },
+  "Checking SQLite storage…": {
+    "format": "Checking SQLite storage…",
+    "resource_id": "s5e9e765cee1cbd565b750595",
+    "text": "Checking SQLite storage…"
   },
   "Checking Service…": {
     "format": "Checking Service…",
@@ -2143,6 +2173,11 @@
     "format": "Checking system facts…",
     "resource_id": "s066e53fd3dbe7ac8fa446133",
     "text": "Checking system facts…"
+  },
+  "Checking the virtual disk…": {
+    "format": "Checking the virtual disk…",
+    "resource_id": "s7fbfbb4f500518b7f81b708f",
+    "text": "Checking the virtual disk…"
   },
   "Checking tool-managed storage…": {
     "format": "Checking tool-managed storage…",
@@ -2463,6 +2498,11 @@
     "format": "Clean Permanently",
     "resource_id": "se7e36e96a3f6361090a832a3",
     "text": "Clean Permanently"
+  },
+  "Clean Permanently and Reclaim Space": {
+    "format": "Clean Permanently and Reclaim Space",
+    "resource_id": "s02b9da8b1c33e075bb65339d",
+    "text": "Clean Permanently and Reclaim Space"
   },
   "Clean Permanently…": {
     "format": "Clean Permanently…",
@@ -2819,6 +2859,26 @@
     "resource_id": "sc14da4f8739ec93153debea1",
     "text": "Common locations are found automatically. No project setup needed."
   },
+  "Compact Database": {
+    "format": "Compact Database",
+    "resource_id": "s5310fb94447ac3020a6203fd",
+    "text": "Compact Database"
+  },
+  "Compacting SQLite database…": {
+    "format": "Compacting SQLite database…",
+    "resource_id": "s505303080671afef1a1702bf",
+    "text": "Compacting SQLite database…"
+  },
+  "Compaction could change internal row IDs or affect virtual tables.": {
+    "format": "Compaction could change internal row IDs or affect virtual tables.",
+    "resource_id": "sf54496dba2a938656ebb62cc",
+    "text": "Compaction could change internal row IDs or affect virtual tables."
+  },
+  "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing.": {
+    "format": "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing.",
+    "resource_id": "s79e3a368adbdd3783f6f5f40",
+    "text": "Compaction reorganizes the database and preserves its records. Quit the owning app before continuing."
+  },
   "Compare Analyses": {
     "format": "Compare Analyses",
     "resource_id": "s1774b1a3bf4e551817ed20ee",
@@ -3154,6 +3214,11 @@
     "resource_id": "s8d525e5f158b9afe05f3122a",
     "text": "Copied"
   },
+  "Copy AI Cleanup Prompt": {
+    "format": "Copy AI Cleanup Prompt",
+    "resource_id": "s115b90d274982ededd7f8c21",
+    "text": "Copy AI Cleanup Prompt"
+  },
   "Copy Path": {
     "format": "Copy Path",
     "resource_id": "s0e0269180969ded37668c242",
@@ -3204,6 +3269,11 @@
     "resource_id": "sc1ae3d9cbdb129d9fc30dcd4",
     "text": "Could not copy analysis."
   },
+  "Could not copy the Docker cleanup prompt.": {
+    "format": "Could not copy the Docker cleanup prompt.",
+    "resource_id": "saef19eebfe6420a142d06d63",
+    "text": "Could not copy the Docker cleanup prompt."
+  },
   "Could not inspect": {
     "format": "Could not inspect",
     "resource_id": "sdb56d9bff47abb86661194c8",
@@ -3223,6 +3293,11 @@
     "format": "Could not verify",
     "resource_id": "s236f6cf769120523d8d8b426",
     "text": "Could not verify"
+  },
+  "Could not verify that the app quit. Quit it manually and scan again.": {
+    "format": "Could not verify that the app quit. Quit it manually and scan again.",
+    "resource_id": "s0023af7569190c695b48bd8a",
+    "text": "Could not verify that the app quit. Quit it manually and scan again."
   },
   "Counter unavailable or source changed.": {
     "format": "Counter unavailable or source changed.",
@@ -3529,6 +3604,11 @@
     "resource_id": "s963f33bca2cb22cee1cb54cf",
     "text": "Delete Permanently…"
   },
+  "Delete finished cleanup records together with their file lists.": {
+    "format": "Delete finished cleanup records together with their file lists.",
+    "resource_id": "s2dd7e12180cb6dcf5f41d504",
+    "text": "Delete finished cleanup records together with their file lists."
+  },
   "Delete reviewed records": {
     "format": "Delete reviewed records",
     "resource_id": "s1d0725f13210c10bffba0e77",
@@ -3548,6 +3628,11 @@
     "format": "Delete…",
     "resource_id": "s9ce78fe395f3890fdd15e846",
     "text": "Delete…"
+  },
+  "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results.": {
+    "format": "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results.",
+    "resource_id": "s891d5a242dcc4a629d15cb09",
+    "text": "Deleting reviewed indexes also removes their saved scans. Run a new scan to browse those results."
   },
   "Deno dependency cache": {
     "format": "Deno dependency cache",
@@ -4149,6 +4234,11 @@
     "resource_id": "sec19b7317b8d861407a8c9e4",
     "text": "Estimated Space to Free"
   },
+  "Estimated unused pages": {
+    "format": "Estimated unused pages",
+    "resource_id": "sed8469895b968b502c46e5e3",
+    "text": "Estimated unused pages"
+  },
   "Every cleanup, accounted for.": {
     "format": "Every cleanup, accounted for.",
     "resource_id": "sc86b3ce106b33e99c5c6c10d",
@@ -4488,6 +4578,11 @@
     "format": "Finish Setup…",
     "resource_id": "s713c59c45f9529177bff6f5c",
     "text": "Finish Setup…"
+  },
+  "Finished Cleanup History": {
+    "format": "Finished Cleanup History",
+    "resource_id": "sdc83c2d83dcd0763b18c8c3d",
+    "text": "Finished Cleanup History"
   },
   "Finishing cleanup…": {
     "format": "Finishing cleanup…",
@@ -5358,6 +5453,11 @@
     "format": "Installers may request administrator approval, close applications, or change their data. Shou does not restart Windows or restore an upgrade.",
     "resource_id": "s049586c375bf3e3ee60e225d",
     "text": "Installers may request administrator approval, close applications, or change their data. Shou does not restart Windows or restore an upgrade."
+  },
+  "Installing %@ with Homebrew…": {
+    "format": "Installing {0} with Homebrew…",
+    "resource_id": "s73a1caf3a7414648f62acb98",
+    "text": "Installing %@ with Homebrew…"
   },
   "Instance Groups": {
     "format": "Instance Groups",
@@ -8689,10 +8789,20 @@
     "resource_id": "sbb1e529fa4a4ae97ebdb37ac",
     "text": "Reclaim Disk Space"
   },
+  "Reclaim virtual disk space": {
+    "format": "Reclaim virtual disk space",
+    "resource_id": "sa263856f72e76e9a995479f4",
+    "text": "Reclaim virtual disk space"
+  },
   "Reclaim virtual disk space after cleanup": {
     "format": "Reclaim virtual disk space after cleanup",
     "resource_id": "s116a8fba4652545e8ede2df8",
     "text": "Reclaim virtual disk space after cleanup"
+  },
+  "Reclaiming virtual disk space…": {
+    "format": "Reclaiming virtual disk space…",
+    "resource_id": "sc09ae3f9606043c329e83905",
+    "text": "Reclaiming virtual disk space…"
   },
   "Recommended": {
     "format": "Recommended",
@@ -8958,6 +9068,11 @@
     "format": "Remove this location and its rule settings? Files and imported rules are kept.",
     "resource_id": "s3836d2eb12b64f8836600b39",
     "text": "Remove this location and its rule settings? Files and imported rules are kept."
+  },
+  "Removing Docker objects…": {
+    "format": "Removing Docker objects…",
+    "resource_id": "s6188f5e9e16823c7739dc183",
+    "text": "Removing Docker objects…"
   },
   "Removing a stopped container permanently deletes its writable files. Its volumes are kept.": {
     "format": "Removing a stopped container permanently deletes its writable files. Its volumes are kept.",
@@ -9264,10 +9379,20 @@
     "resource_id": "sb429df84ffe9cf952cc64bd6",
     "text": "Review Rebuild Evidence with Jev"
   },
+  "Review Record Cleanup…": {
+    "format": "Review Record Cleanup…",
+    "resource_id": "s69071a93556db5118ceeb9d3",
+    "text": "Review Record Cleanup…"
+  },
   "Review Rules": {
     "format": "Review Rules",
     "resource_id": "s7535a0a072a5803fdd959ea8",
     "text": "Review Rules"
+  },
+  "Review SQLite Storage…": {
+    "format": "Review SQLite Storage…",
+    "resource_id": "s13c393683517ba6cc3403cc4",
+    "text": "Review SQLite Storage…"
   },
   "Review Selected Items": {
     "format": "Review Selected Items",
@@ -9478,6 +9603,11 @@
     "format": "Review the project cache contents and stop Python, test and analysis tasks first. Tracked files, credentials and source remain protected.",
     "resource_id": "sbce1120ad74fd688c9a2a5df",
     "text": "Review the project cache contents and stop Python, test and analysis tasks first. Tracked files, credentials and source remain protected."
+  },
+  "Review the selected records before removing them.": {
+    "format": "Review the selected records before removing them.",
+    "resource_id": "s4d259fdc129d50f1971b15c7",
+    "text": "Review the selected records before removing them."
   },
   "Review the tool's current state before trying again. The previous operation may have changed data.": {
     "format": "Review the tool's current state before trying again. The previous operation may have changed data.",
@@ -9703,6 +9833,31 @@
     "format": "SQL exports failed. Incomplete files remain marked .partial.",
     "resource_id": "s94ece6d750f221987384d6e2",
     "text": "SQL exports failed. Incomplete files remain marked .partial."
+  },
+  "SQLite Storage": {
+    "format": "SQLite Storage",
+    "resource_id": "s2aa21392767e9af9b056da24",
+    "text": "SQLite Storage"
+  },
+  "SQLite compaction needs up to twice the database size in free space.": {
+    "format": "SQLite compaction needs up to twice the database size in free space.",
+    "resource_id": "sddb414108c27acd100e628e7",
+    "text": "SQLite compaction needs up to twice the database size in free space."
+  },
+  "SQLite compaction requires a local volume.": {
+    "format": "SQLite compaction requires a local volume.",
+    "resource_id": "sa0e0b2a22c4b82f01252d24a",
+    "text": "SQLite compaction requires a local volume."
+  },
+  "SQLite could not complete the requested operation.": {
+    "format": "SQLite could not complete the requested operation.",
+    "resource_id": "s03531f2662a6dbe1cbe09ef6",
+    "text": "SQLite could not complete the requested operation."
+  },
+  "SQLite maintenance requires one ordinary, unlinked file.": {
+    "format": "SQLite maintenance requires one ordinary, unlinked file.",
+    "resource_id": "sb5d562d959ea108bfcd3b780",
+    "text": "SQLite maintenance requires one ordinary, unlinked file."
   },
   "Safari caches": {
     "format": "Safari caches",
@@ -12049,6 +12204,11 @@
     "resource_id": "s3d34cb6bd97b71b4bfc1a108",
     "text": "The MySQL operation could not be verified. Check the selected instance and its permissions."
   },
+  "The SQLite database changed. Check it again.": {
+    "format": "The SQLite database changed. Check it again.",
+    "resource_id": "s1d3f20d4d6baaad6a89b90df",
+    "text": "The SQLite database changed. Check it again."
+  },
   "The Skill contains an oversized file.": {
     "format": "The Skill contains an oversized file.",
     "resource_id": "s9658739be4b55982b45e8737",
@@ -12153,6 +12313,11 @@
     "format": "The configuration file could not be read. Select its exact path or check access permissions.",
     "resource_id": "sed97c2e6dbe1a4205bbd930a",
     "text": "The configuration file could not be read. Select its exact path or check access permissions."
+  },
+  "The database has no unused SQLite pages to reclaim.": {
+    "format": "The database has no unused SQLite pages to reclaim.",
+    "resource_id": "sd4e6d5ffce61730cd3f69ab7",
+    "text": "The database has no unused SQLite pages to reclaim."
   },
   "The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion.": {
     "format": "The decision provider receives bounded relative metadata and retention answers. Local processing comes first; only open-ended understanding escalates to the main model. Neither service can authorize deletion.",
@@ -12789,6 +12954,11 @@
     "resource_id": "sf370d0f6a9ea130ef5c1dccd",
     "text": "These observations describe this check only. Unknown outcomes stay blocked; review History before any confirmed action."
   },
+  "This SQLite database is protected.": {
+    "format": "This SQLite database is protected.",
+    "resource_id": "sc4f0af397f1422795bba3ae1",
+    "text": "This SQLite database is protected."
+  },
   "This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once.": {
     "format": "This affects the selected live database. Multiple SQL steps are not a transaction; a failure may leave completed changes. This request expires in two minutes and is used once.",
     "resource_id": "sd594b604267bf047da687ee8",
@@ -12854,10 +13024,25 @@
     "resource_id": "s2d908efb903f3430d601d4f3",
     "text": "This configuration is read-only."
   },
+  "This database is busy. Quit its application and check again.": {
+    "format": "This database is busy. Quit its application and check again.",
+    "resource_id": "s3b98b1998e7c8e332445d775",
+    "text": "This database is busy. Quit its application and check again."
+  },
+  "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date.": {
+    "format": "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date.",
+    "resource_id": "s27b1026650a963df51dfb28b",
+    "text": "This database uses WAL or has SQLite journal files. Its main-file estimate may be out of date."
+  },
   "This directory still exceeds the scan limit.": {
     "format": "This directory still exceeds the scan limit.",
     "resource_id": "sd5dc3fd03a8e2f6a52d8e9b3",
     "text": "This directory still exceeds the scan limit."
+  },
+  "This file is not a supported SQLite database.": {
+    "format": "This file is not a supported SQLite database.",
+    "resource_id": "sf8792e5f5ab07683fde5fcea",
+    "text": "This file is not a supported SQLite database."
   },
   "This file is read-only. Shou will not change its ownership or permissions.": {
     "format": "This file is read-only. Shou will not change its ownership or permissions.",
@@ -13368,6 +13553,11 @@
     "format": "Uninstall was not confirmed. Review this installation again to prepare a new plan.",
     "resource_id": "se5e2fc29514718ce5ecb606f",
     "text": "Uninstall was not confirmed. Review this installation again to prepare a new plan."
+  },
+  "Uninstalling %@ with Homebrew…": {
+    "format": "Uninstalling {0} with Homebrew…",
+    "resource_id": "se27dbd183f36a8abdc218993",
+    "text": "Uninstalling %@ with Homebrew…"
   },
   "Unity Hub caches": {
     "format": "Unity Hub caches",

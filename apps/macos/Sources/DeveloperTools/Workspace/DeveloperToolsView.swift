@@ -51,6 +51,19 @@ struct DeveloperToolsView: View {
                 Button(model.t(session.inventoryLoading ? "Scanning Installed Tools…" : "Refresh Tools & Services")) { session.scanInstalled(app: model) }
                     .disabled(model.busy || session.inventoryLoading).accessibilityIdentifier("developer.scan")
             }
+            if let plan=session.runningPackagePlan {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(String(format: model.t(plan.action == .install ? "Installing %@ with Homebrew…" : "Uninstalling %@ with Homebrew…"),
+                                locale: model.language.locale, plan.inspection.package.token))
+                        .font(ShouType.body)
+                        .accessibilityIdentifier("developer.package-operation")
+                    Text(model.t("The package manager is working. Shou will wait for its result before closing."))
+                        .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+                }
+            } else if session.loading {
+                ProgressView(model.t("Preparing action preview…")).controlSize(.small)
+            }
             if let failure=session.serviceFailure ?? session.failure {
                 Text(model.t(failure)).font(ShouType.body).foregroundStyle(ShouPalette.secondary).textSelection(.enabled)
             }
@@ -232,9 +245,7 @@ struct DeveloperToolsView: View {
                     DeveloperInstallationsView(model:model,session:session,tool:tool).id(tool.id)
                     if let result=session.result { resultView(result) }
                     if let failure=session.failure { Label(model.t(failure), systemImage: "exclamationmark.triangle").foregroundStyle(ShouPalette.secondary).textSelection(.enabled) }
-                    if session.executing && session.changingServiceID == nil {
-                        HStack(spacing: 14) { ProgressView(); Text(model.t("The package manager is working. Shou will wait for its result before closing.")) }
-                    } else if session.packages.isEmpty || !["all", "Homebrew"].contains(session.sourceFilter) {
+                    if session.packages.isEmpty || !["all", "Homebrew"].contains(session.sourceFilter) {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(model.t("Native source not connected yet")).font(ShouType.body.weight(.semibold))
                             Text(model.t("Not connected. Use the official guide."))

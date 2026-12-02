@@ -1,3 +1,4 @@
+import AppKit
 import ShouCore
 import ShouPlatform
 import SwiftUI
@@ -23,7 +24,8 @@ struct DockerStorageView: View {
     @State private var selected=Set<String>()
     @State private var category="all"
     @State private var volumeConsent=false
-    @State private var reclaimDisk=false
+    @State private var diskReclamationChoice: Bool?
+    @State private var copiedRequest=false
     @State private var plan: DockerStoragePlan?
     @State private var result: DockerStorageReceipt?
     @State private var loading=false
@@ -32,6 +34,9 @@ struct DockerStorageView: View {
     @State private var operation: Task<Void, Never>?
     private var selectedObjects: [DockerStorageObject] { scan?.inventory.objects.filter { selected.contains($0.id) } ?? [] }
     private var volumeSelected: Bool { selectedObjects.contains { $0.kind == .volume } }
+    private var reclaimDisk: Bool {
+        scan?.inventory.reclamation != nil && (diskReclamationChoice ?? !selected.isEmpty)
+    }
     private var visibleObjects: [DockerStorageObject] {
         (scan?.inventory.objects.filter { category == "all" || $0.kind.rawValue == category } ?? []).sorted {
             ($0.bytes ?? -1) == ($1.bytes ?? -1) ? $0.name.localizedStandardCompare($1.name) == .orderedAscending : ($0.bytes ?? -1) > ($1.bytes ?? -1)
@@ -41,7 +46,18 @@ struct DockerStorageView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(model.t("Docker storage")).font(ShouType.title.weight(.semibold))
             if executing {
-                ProgressView(model.t("Cleaning tool-managed storage…"))
+                ProgressView(model.t(progressTitle))
+                    .accessibilityIdentifier("docker.execution-phase")
+                if let progress = model.dockerStorageProgress, progress.objectCount > 0 {
+                    Text(String(format: model.t("%lld of %lld Docker objects removed"), locale: model.language.locale,
+                                progress.removedCount, progress.objectCount))
+                        .font(ShouType.body).monospacedDigit()
+                        .accessibilityIdentifier("docker.execution-count")
+                    if case .removing(let object) = progress.phase {
+                        Text(objectName(object)).lineLimit(2).truncationMode(.middle)
+                            .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+                    }
+                }
                 Text(model.t("Wait for Docker's result. An interrupted request can have an uncertain outcome."))
                     .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
                 Spacer()
@@ -78,13 +94,15 @@ struct DockerStorageView: View {
                         }
                     }.frame(maxHeight: .infinity)
                     if volumeSelected {
-                        Toggle(model.t("Permanently delete the data in the selected volumes"), isOn: $volumeConsent).disabled(plan != nil)
+                        Toggle(model.t("Permanently delete the data in the selected volumes"), isOn: $volumeConsent).disabled(loading || plan != nil)
                             .accessibilityIdentifier("docker.volume-data-consent")
                     }
                     if let disk=scan.inventory.reclamation {
                         Text(model.t("Virtual disk allocated space") + " " + model.bytes(disk.allocatedBytes) + ", " + model.t("Guest free space") + " " + model.bytes(disk.guestAvailableBytes))
                             .font(ShouType.caption).monospacedDigit()
-                        Toggle(model.t("Reclaim virtual disk space after cleanup"), isOn: $reclaimDisk).disabled(plan != nil)
+                        let label = selected.isEmpty ? "Reclaim virtual disk space" : "Reclaim virtual disk space after cleanup"
+                        Toggle(model.t(label), isOn: Binding(get: { reclaimDisk }, set: { diskReclamationChoice=$0 }))
+                            .disabled(loading || plan != nil)
                             .accessibilityIdentifier("docker.reclaim-after-cleanup")
                         Text(model.t("Colima VZ uses online TRIM to return unused blocks. The VM stays running; logical capacity stays unchanged."))
                             .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
@@ -113,12 +131,18 @@ struct DockerStorageView: View {
             Divider()
             HStack {
                 Button(model.t(executing ? "Stop" : "Done")) { if executing { model.cancel() } else { dismiss() } }
-                    .keyboardShortcut(.cancelAction)
+                    .keyboardShortcut(.cancelAction).disabled(executing && model.stopRequested)
+                if let scan, plan == nil, !executing, result == nil {
+                    Button(model.t(copiedRequest ? "Copied" : "Copy AI Cleanup Prompt")) { copyRequest(scan) }
+                        .disabled(loading).accessibilityIdentifier("docker.copy-cleanup-prompt")
+                }
                 Spacer()
                 if !executing && result == nil {
                     if let plan {
                         Button(model.t("Cancel")) { self.plan=nil }
-                        Button(model.t(plan.objects.isEmpty ? "Reclaim Disk Space" : "Clean Permanently"), role: plan.objects.isEmpty ? nil : .destructive) { execute(plan) }
+                        let label = plan.objects.isEmpty ? "Reclaim Disk Space"
+                            : plan.reclaimDisk ? "Clean Permanently and Reclaim Space" : "Clean Permanently"
+                        Button(model.t(label), role: plan.objects.isEmpty ? nil : .destructive) { execute(plan) }
                             .buttonStyle(.borderedProminent).tint(plan.objects.isEmpty ? ShouPalette.accent : ShouPalette.danger)
                             .accessibilityIdentifier("docker.confirm-cleanup")
                     } else {
@@ -132,27 +156,43 @@ struct DockerStorageView: View {
         }.font(ShouType.body).padding(24).frame(width: 740, height: 560)
             .interactiveDismissDisabled(executing || loading)
             .task { load() }
+            .onChange(of: selected) { _, _ in copiedRequest=false }
             .onDisappear { if !executing { operation?.cancel() } }
     }
     private func title(_ kind: DockerStorageKind) -> String {
         model.t([.buildCache: "Build cache", .container: "Docker containers", .image: "Docker images", .volume: "Volumes"][kind]!)
     }
+    private var progressTitle: String {
+        if model.stopRequested { return "Stopping at a safe boundary…" }
+        return switch model.dockerStorageProgress?.phase {
+        case .removing: "Removing Docker objects…"
+        case .checkingDisk: "Checking the virtual disk…"
+        case .reclaiming: "Reclaiming virtual disk space…"
+        case .checking, nil: "Checking Docker storage…"
+        }
+    }
+    private func objectName(_ object: DockerStorageObject) -> String {
+        if object.kind == .buildCache { return model.t("Unused build cache") }
+        if object.kind == .image && object.name == object.objectId { return model.t("Untagged Docker image") }
+        return object.name
+    }
     private func objectRow(_ object: DockerStorageObject) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Toggle(isOn: Binding(get: { selected.contains(object.id) }, set: { if $0 { selected.insert(object.id) } else { selected.remove(object.id) }; volumeConsent=false })) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(object.kind == .buildCache ? model.t("Unused build cache") : object.kind == .image && object.name == object.objectId ? model.t("Untagged Docker image") : object.name).lineLimit(1).truncationMode(.middle)
+                    Text(objectName(object)).lineLimit(1).truncationMode(.middle)
                     Text(title(object.kind) + ", " + model.t(object.blockingReason ?? (object.state == "local" ? "No container references" : object.state))).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
                     if object.name != object.objectId || object.kind == .image { Text(object.objectId).font(ShouType.caption.monospaced()).foregroundStyle(ShouPalette.secondary).lineLimit(1).textSelection(.enabled) }
                 }
-            }.toggleStyle(.checkbox).disabled(plan != nil || object.blockingReason != nil)
+            }.toggleStyle(.checkbox).disabled(loading || plan != nil || object.blockingReason != nil)
             Spacer(minLength: 8)
             Text(object.bytes.map(model.bytes) ?? model.t("Not measured")).font(ShouType.caption).monospacedDigit().foregroundStyle(ShouPalette.secondary)
         }.padding(.vertical, 8)
     }
     private func load() {
         guard !loading, !executing else { return }
-        loading=true; issue=nil; scan=nil; plan=nil; selected=[]; volumeConsent=false; reclaimDisk=false
+        loading=true; issue=nil; scan=nil; plan=nil; selected=[]; volumeConsent=false
+        diskReclamationChoice=nil; copiedRequest=false
         operation=Task {
             defer { loading=false }
             do {
@@ -168,12 +208,22 @@ struct DockerStorageView: View {
             } catch { if !Task.isCancelled { issue=model.diagnostic(error.localizedDescription) } }
         }
     }
+    private func copyRequest(_ scan: DockerStorageScan) {
+        copiedRequest=false
+        if let request = try? scan.cleanupRequest(selectedIDs: selected, locale: model.language.rawValue) {
+            let clipboard = NSPasteboard.general
+            clipboard.clearContents()
+            copiedRequest=clipboard.setString(request, forType: .string)
+        }
+        issue=copiedRequest ? nil : model.t("Could not copy the Docker cleanup prompt.")
+    }
     private func prepare() {
         guard let service, let scan, !loading else { return }
+        let objectIDs = selected, reclaim = reclaimDisk, consent = volumeConsent
         loading=true; issue=nil
         operation=Task {
             defer { loading=false }
-            do { plan=try await service.createPlan(scan: scan, objectIds: selected, reclaimDisk: reclaimDisk, volumeDataConsent: volumeConsent) }
+            do { plan=try await service.createPlan(scan: scan, objectIds: objectIDs, reclaimDisk: reclaim, volumeDataConsent: consent) }
             catch { issue=model.diagnostic(error.localizedDescription) }
         }
     }
@@ -193,7 +243,7 @@ struct DockerStorageView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(value.items) { item in
-                    HStack { Text(item.object.name).lineLimit(1); Spacer(); Text(model.t(item.state)).foregroundStyle(ShouPalette.secondary) }
+                    HStack { Text(objectName(item.object)).lineLimit(1); Spacer(); Text(model.t(item.state)).foregroundStyle(ShouPalette.secondary) }
                     if let error=item.error { Text(model.diagnostic(error)).font(ShouType.caption).foregroundStyle(ShouPalette.warning) }
                 }
                 if let before=value.diskBefore, let after=value.diskAfter {

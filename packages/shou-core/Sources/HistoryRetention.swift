@@ -8,12 +8,26 @@ public struct HistoryCleanupPreview: Codable, Sendable {
 }
 
 extension ShouEngine {
+    /// A manifest belongs to an existing receipt when its ID starts with that
+    /// receipt's full ID and a separator. Support older IDs containing underscores.
+    func historyManifestsByExecution(_ manifests: [StoredRecord], ids: Set<String>) throws -> [String: [StoredRecord]] {
+        var grouped: [String: [StoredRecord]] = [:]
+        for manifest in manifests {
+            try Task.checkCancellation()
+            for separator in manifest.id.indices where manifest.id[separator] == "_" {
+                let id = String(manifest.id[..<separator])
+                if ids.contains(id) { grouped[id, default: []].append(manifest) }
+            }
+        }
+        return grouped
+    }
+
     public func historyCleanupPreview(executionIds: [String]? = nil, includeRecoverable: Bool = false) throws -> HistoryCleanupPreview {
         let requested=executionIds.map(Set.init), followups=try followUps()
         let receiptIds=try store.ids("history").filter { requested == nil || requested!.contains($0) }
         let relatedFollowups=Dictionary(grouping: followups, by: \.executionId)
         var ids=[String](), records=[StoredRecord]()
-        let manifests=try store.records("history-manifests")
+        let manifests=try historyManifestsByExecution(store.records("history-manifests"), ids: Set(receiptIds))
         for id in receiptIds {
             try Task.checkCancellation()
             guard let metadata=try store.recordMetadata("history", id: id) else { throw ShouError("plan_stale", "History changed. Review the current records again.") }
@@ -31,7 +45,7 @@ extension ShouEngine {
             guard try store.recordMetadata("history", id: id) == metadata else { throw ShouError("plan_stale", "History changed. Review the current records again.") }
             ids.append(receipt.id)
             records.append(metadata)
-            records.append(contentsOf: manifests.filter { $0.id.hasPrefix(receipt.id + "_") })
+            records.append(contentsOf: manifests[receipt.id] ?? [])
             if let summary=try store.recordMetadata("history-summaries", id: receipt.id) { records.append(summary) }
             for followup in related {
                 if let metadata=try store.recordMetadata("followups", id: followup.id) { records.append(metadata) }

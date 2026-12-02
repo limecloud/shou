@@ -16,6 +16,7 @@ import ShouPlatform
     private let service: PackageUpdateService
     private var operation=UUID()
     private var task: Task<Void, Never>?
+    private var inventoryTask: Task<Void, Never>?
 
     init(service: PackageUpdateService = .native()) { self.service=service }
 
@@ -23,32 +24,32 @@ import ShouPlatform
     var inventory: PackageUpdateInventory? { provider.flatMap { inventories[$0] } }
 
     func changeSource() {
+        inventoryTask?.cancel()
+        operation=UUID()
+        loading=false
         selection=[]; plan=nil; results=[]; failure=nil
     }
 
     func load(app: AppModel) {
-        guard let provider, !app.busy else { return }
+        guard let provider, !app.busy, !loading else { return }
         let token=UUID(); operation=token
-        loading=true; app.busy=true; failure=nil; plan=nil; results=[]; selection=[]
-        app.statusKey="Checking installed software…"
-        task=Task {
-            defer { if operation == token { loading=false; app.busy=false } }
+        loading=true; failure=nil; plan=nil; results=[]; selection=[]
+        inventoryTask=Task {
+            defer { if operation == token { loading=false; inventoryTask=nil } }
             do {
                 let value=try await service.inventory(provider)
                 try Task.checkCancellation()
                 guard operation == token else { return }
                 inventories[provider]=value
                 if value.issue != nil { failure="The package manager could not check available versions. Installed packages are shown without upgrade eligibility." }
-                app.statusKey=value.issue == nil ? "Software update check finished." : "Software update check incomplete."
             } catch {
-                if !Task.isCancelled { failure=reason(error) }
-                app.statusKey="Software update check stopped."
+                if operation == token && !Task.isCancelled { failure=reason(error); inventories[provider]=nil }
             }
         }
     }
 
     func prepare(_ ids: Set<String>, app: AppModel) {
-        guard let inventory, !app.busy, !ids.isEmpty else { return }
+        guard let inventory, !app.busy, !loading, !ids.isEmpty else { return }
         loading=true; app.busy=true; failure=nil; results=[]
         task=Task {
             defer { loading=false; app.busy=false }
@@ -91,7 +92,7 @@ import ShouPlatform
         }
     }
 
-    func stop() { task?.cancel() }
+    func stop() { inventoryTask?.cancel(); task?.cancel() }
     func waitForOperation() async { await task?.value }
 
     private func reason(_ error: Error) -> String {

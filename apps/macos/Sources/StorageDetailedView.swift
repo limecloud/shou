@@ -99,6 +99,8 @@ private struct StorageNestedMap: View {
                 if let path=session.focus, let node=session.index.nodes[path] {
                     Button(model.t("Copy Path")) { session.copy(path) }
                     Button(model.t("Reveal in Finder")) { session.reveal(path) }
+                    SQLiteStorageAction(model: model, session: session, node: node)
+                    RecordMaintenanceAction(model: model, session: session, node: node)
                     Button(model.t(session.isSelected(path) ? "Deselect Item" : "Select Item")) { session.toggle(node, app: model) }.disabled(model.busy || session.reason(node) != nil)
                     if node.kind == "directory" {
                         Button(model.t("Open Directory")) { session.navigate(path) }

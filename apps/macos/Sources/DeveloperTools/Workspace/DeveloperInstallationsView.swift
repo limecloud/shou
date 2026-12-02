@@ -38,7 +38,7 @@ struct DeveloperInstallationsView: View {
                     Button(model.t("Install")) {
                         session.package=value.package; session.inspection=value
                         session.prepare(.install,app:model)
-                    }.disabled(model.busy || !value.allows(.install)).tint(ShouPalette.accent)
+                    }.disabled(model.busy || session.inventoryLoading || session.servicesLoading || !value.allows(.install)).tint(ShouPalette.accent)
                 }
             }
         }.padding(18).frame(maxWidth:.infinity,alignment:.leading).modifier(WorkspaceSurface())

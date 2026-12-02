@@ -12,6 +12,9 @@ func recordRetentionExplicitScanCleanupKeepsActivePlansAndUnpublishedCatalogs() 
     try expect(reviewed.records.contains { $0.collection == "storage-scans" && $0.id == scan.id })
     try expect(reviewed.records.contains { $0.collection == "storage-catalogs" && $0.id == scan.id })
     try expect(!reviewed.records.contains { $0.id == "storage_unpublished_fixture" })
+    let scoped=try await engine.recordRetentionPreview(policy: policy, scope: .spaceIndexes)
+    try expect(Set(scoped.records.map(\.collection)) == ["storage-catalogs", "storage-scans"])
+    try await expectThrows { try await engine.collectRecords(policy: policy, scope: .spaceIndexes) }
     let plan=try await engine.createStorageRemovalPlan(scanId: scan.id, paths: ["project/target"], action: "permanent")
     let protected=try await engine.recordRetentionPreview(policy: policy)
     try expect(!protected.records.contains { $0.id == scan.id || $0.id == plan.id || $0.id == "storage_unpublished_fixture" })
@@ -41,7 +44,10 @@ func recordRetentionExplicitHistoryCleanupReclaimsOnlyFinishedDependencies() asy
     try expect(reviewed.collections.reduce(Int64(0)) { $0 + $1.removableBytes } == reviewed.removableBytes)
     try expect(try fixture.store.read("history", id: receipt.id) == historyBytes)
     try await expectThrows { try await engine.collectRecords(includeFinishedHistory: true) }
-    _ = try await engine.collectRecords(reviewedRecords: reviewed.records, includeFinishedHistory: true)
+    let scoped=try await engine.recordRetentionPreview(scope: .finishedHistory)
+    try expect(Set(scoped.records.map(\.collection)) == ["history", "history-manifests", "history-summaries"])
+    try await expectThrows { try await engine.collectRecords(scope: .finishedHistory) }
+    _ = try await engine.collectRecords(reviewedRecords: scoped.records, scope: .finishedHistory)
     try expect(try fixture.store.ids("history").isEmpty && fixture.store.ids("history-manifests").isEmpty && fixture.store.ids("history-summaries").isEmpty)
     try expect(try fixture.store.read("configuration", id: "current") == configBytes)
     try expect(try String(contentsOf: fixture.workspace.appendingPathComponent("sentinel.txt"), encoding: .utf8) == "keep this generated sibling")

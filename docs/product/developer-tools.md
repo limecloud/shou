@@ -57,6 +57,8 @@ The workspace uses a grouped tool rail and a persistent source/version/path tabl
 
 First display does not wait for whole-machine discovery. Render the page/session results, progressively merge local metadata and manager sources in the background, and query services for the selected workspace set in one scoped batch. Read-only scans allow search, tool switches and navigation; mutations wait for verification. Each tool retains its observation time, re-entry avoids repeat discovery, and explicit refresh obtains new facts. Old display observations grant no mutation authority.
 
+An installation selected from Overview opens its review on the version page. After confirmation, the toolbar names the package Homebrew is installing or uninstalling. Navigation resumes when the verified result is available. The installation inventory refreshes in the background, and source changes wait for the new observation.
+
 ## Service capsule switches
 
 The rail is navigation only, with a consistent name, status and arrow for every tool. Capsule switches live beside verified instances in the right-hand source table; multiple services remain separate. Unknown state is never shown as a fabricated OFF. AI uses this same interaction. An installed CLI, MCP declaration or skill does not establish a controllable background service. Favorites never substitute for service state.

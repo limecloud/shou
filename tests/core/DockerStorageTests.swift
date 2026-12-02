@@ -40,6 +40,38 @@ private final class DockerStorageFixture: DockerStorageOperating, @unchecked Sen
     func availableBytes(inventory: DockerStorageInventory) -> Int64? { 1048576 - allocated }
 }
 
+func dockerCleanupRequestIncludesBoundedReviewEvidence() async throws {
+    let fixture = try Fixture(), platform = DockerStorageFixture()
+    let service = DockerStorageService(platform: platform, store: fixture.store)
+    let volume = try require(platform.objects.first { $0.kind == .volume && $0.references == 0 })
+    platform.objects += (0..<40).map {
+        .init(kind: .image, objectId: "generated-image-\($0)", name: "generated:image-\($0)",
+              bytes: Int64($0), revision: "generated-image-revision", state: "local")
+    }
+
+    let scan = try await service.scan(context: "generated-colima")
+    let request = try scan.cleanupRequest(selectedIDs: [volume.id], locale: "zh-CN")
+    let json = try require(request.components(separatedBy: "\n\n").last)
+    let snapshot = try require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+    let objects = try require(snapshot["objects"] as? [[String: Any]])
+    let disk = try require(snapshot["verified_online_trim"] as? [String: Any])
+    try expect(snapshot["context"] as? String == "generated-colima" && snapshot["selected_count"] as? Int == 1)
+    try expect(snapshot["omitted_count"] as? Int == 7 && objects.count == 40)
+    try expect(objects.first?["object_id"] as? String == volume.objectId && objects.first?["selected"] as? Bool == true)
+    try expect(objects.contains { $0["blocking_reason"] as? String == "Referenced by a container" })
+    try expect(disk["allocated_bytes"] as? Int == 16384 && disk["colima_profile"] as? String == "generated")
+    try expect(request.contains("明确确认") && request.contains("在线 TRIM"))
+    for privateValue in [platform.endpoint, platform.daemon, platform.executable, platform.diskFingerprint, volume.revision] {
+        try expect(!request.contains(privateValue))
+    }
+    try expect(platform.removed.isEmpty && platform.reclaimed == 0)
+
+    platform.diskSupported = false
+    let unsupported = try await service.scan(context: "generated-colima")
+    let english = try unsupported.cleanupRequest(selectedIDs: [], locale: "en")
+    try expect(english.contains("explicit confirmation") && !english.contains("verified_online_trim"))
+}
+
 func dockerStorageSeparatesExactObjectsVolumeConsentAndReclamation() async throws {
     let fixture=try Fixture(), platform=DockerStorageFixture(), service=DockerStorageService(platform: platform, store: fixture.store)
     let scan=try await service.scan(context: "generated-colima")
@@ -52,7 +84,13 @@ func dockerStorageSeparatesExactObjectsVolumeConsentAndReclamation() async throw
     let plan=try await service.createPlan(scan: scan, objectIds: selected, reclaimDisk: true, volumeDataConsent: true)
     let retention=try await ShouEngine(store: fixture.store, filesystem: fixture.fs).recordRetentionPreview(policy: .init(maxAgeSeconds: 0, maxBytes: 0, graceSeconds: 0, keepLatestScans: false))
     try expect(!retention.records.contains { $0.collection == "docker-storage-plans" || $0.collection == "docker-storage-scans" })
-    let receipt=try await service.execute(plan)
+    let (updates, progress) = AsyncStream<DockerStorageProgress>.makeStream()
+    let receipt=try await service.execute(plan) { progress.yield($0) }
+    progress.finish()
+    var observed = [DockerStorageProgress]()
+    for await update in updates { observed.append(update) }
+    try expect(observed.map(\.phase) == [.checking] + plan.objects.map { .removing($0) } + [.checkingDisk, .reclaiming])
+    try expect(observed.map(\.removedCount) == [0] + Array(plan.objects.indices) + [selected.count, selected.count])
     try expect(receipt.state == "completed" && receipt.items.allSatisfy { $0.state == "removed" })
     try expect(Set(platform.removed) == selected && platform.reclaimed == 1)
     try expect(platform.objects.count == 3 && platform.objects.allSatisfy { $0.blockingReason != nil })
@@ -69,7 +107,12 @@ func dockerStorageRejectsBackendChangesAndNeverReplaysUnknownRequests() async th
     try await expectThrows { try await service.execute(plan) }
     try expect(platform.removed.isEmpty && platform.reclaimed == 0 && (try fixture.store.ids("docker-storage-intents")).isEmpty)
     platform.daemon="generated-daemon"; platform.failRemoval=true
-    let result=try await service.execute(plan)
+    let (updates, progress) = AsyncStream<DockerStorageProgress>.makeStream()
+    let result=try await service.execute(plan) { progress.yield($0) }
+    progress.finish()
+    var phases = [DockerStorageProgress.Phase]()
+    for await update in updates { phases.append(update.phase) }
+    try expect(phases == [.checking, .removing(target)])
     try expect(result.state == "unknown" && result.items.first?.state == "unknown" && platform.reclaimed == 0)
     try expect(try fixture.store.ids("docker-storage-history") == [result.id])
     try await expectThrows { try await service.execute(plan) }
