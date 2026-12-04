@@ -453,6 +453,7 @@
 "Choose a disk or folder to explore its storage usage." = "选择磁盘或文件夹，探索其空间占用。";
 "Choose a folder inside the selected workspace, not the workspace itself." = "请选择工作区内部的目录，不能选择工作区本身。";
 "Choose a folder or enter a relative pattern." = "请选择目录或输入相对路径模式。";
+"Choose a folder shown in the investigation results." = "请选择调查结果中列出的目录。";
 "Choose a local folder without links." = "请选择不含链接的本地文件夹。";
 "Choose a project folder to inspect build outputs and caches." = "选择项目目录，检查构建产物与缓存。";
 "Choose a rebuildable output folder inside this workspace. No files will be removed." = "选择此工作区内可以重新生成的产物目录。本次选择不会移除文件。";
@@ -510,6 +511,7 @@
 "Cleaning selected items…" = "正在清理所选项目…";
 "Cleaning tool-managed storage…" = "正在清理工具缓存…";
 "Cleanup" = "清理";
+"Cleanup Candidates" = "可审阅的清理项";
 "Cleanup Category" = "清理类别";
 "Cleanup Impact" = "清理影响";
 "Cleanup Options" = "清理选项";
@@ -554,6 +556,7 @@
 "Close browser first" = "请先关闭浏览器";
 "Close browsers, choose a time range, and scan supported history and cookies." = "请关闭浏览器，选择时间范围，再扫描受支持的历史记录和 Cookie。";
 "Close the browser first. Cleaning permanently deletes selected database records. It does not move them to Trash or provide restore. No sources are selected automatically." = "请先关闭浏览器。清理会永久删除选定的数据库记录，不进入废纸篓，也无法通过历史恢复。所有来源默认不选。";
+"Cloud folders stay online. The scan measures local storage." = "扫描只统计本机占用，云端目录无需下载。";
 "Cloud-only content was not downloaded." = "云端占位内容未下载、未计入统计。";
 "CocoaPods download cache" = "CocoaPods 下载缓存";
 "CodeBuddy CN caches" = "CodeBuddy 国内版 缓存";
@@ -581,6 +584,7 @@
 "Comparison budgets must be numeric." = "比较预算必须为数值。";
 "Comparison unavailable" = "无法比较";
 "Complete" = "完整覆盖";
+"Complete This Scan" = "补全扫描";
 "Completed" = "已完成";
 "Completed operations and their actual results appear here." = "完成操作后，可以在这里查看每一项真实结果。";
 "Completed operations and their recorded results will appear here." = "已完成的操作及其结果记录会显示在这里。";
@@ -637,7 +641,9 @@
 "Continue" = "继续";
 "Continue Investigation" = "继续调查";
 "Continue Scanning This Directory" = "继续扫描此目录";
+"Continue to Cleanup" = "进入清理";
 "Continue with Accessible Folders" = "先使用可访问范围";
+"Continuing also saves this rule for future scans." = "继续后，这条规则也会用于今后的扫描。";
 "Cookies" = "Cookie";
 "Cookies · may sign you out" = "Cookie，可能退出登录";
 "Cookies, may sign you out" = "Cookie，可能退出登录";
@@ -795,7 +801,9 @@
 "Docker build cache" = "Docker 构建缓存";
 "Docker cache reclamation happens inside its virtual disk. Host space may require the backend’s supported reclamation operation." = "Docker 缓存先在虚拟磁盘内回收，宿主空间可能需要通过后端支持的回收操作释放。";
 "Docker containers" = "容器";
+"Docker could not verify" = "Docker 暂未核实以下项目";
 "Docker images" = "镜像";
+"Docker is slow to respond. Check that the selected environment is running, then check again." = "Docker 响应超时。请检查所选环境是否正在运行，然后重新检查。";
 "Docker storage" = "Docker 存储";
 "Docker storage…" = "Docker 存储…";
 "Documents" = "文档";
@@ -898,6 +906,7 @@
 "Filter Databases" = "筛选数据库";
 "Filter this folder" = "筛选当前文件夹";
 "Final Cut Pro caches" = "Final Cut Pro 缓存";
+"Find Cleanup Candidates" = "查找可清理项";
 "Find Scan Locations" = "查找扫描位置";
 "Find caches and temporary files you can clear." = "扫描可清理的缓存与临时文件。";
 "Find known app caches without choosing folders." = "自动查找常用软件缓存，无需选择目录。";
@@ -925,6 +934,7 @@
 "Flutter build outputs and Dart tool caches" = "Flutter 构建产物与 Dart 工具缓存";
 "FlyEnv storage" = "FlyEnv 数据目录";
 "Folder relative to workspace" = "相对工作区的目录";
+"Folders to Investigate Next" = "下一步调查这些目录";
 "Follow System" = "跟随系统";
 "Follow-up confirmation does not match." = "后续操作的确认信息不匹配。";
 "Follow-up needs verification" = "后续操作需要核验";
@@ -1113,8 +1123,10 @@
 "Investigate the entire saved scan, including its child folders. A broad overview may reach the per-investigation limit; you can then investigate individual folders." = "调查当前索引根及其子目录，不包含其他卷。概览可能达到单次调查上限，之后可选择具体子目录继续。";
 "Investigate this folder with your model" = "使用你的模型调查此文件夹";
 "Investigate with AI…" = "用 AI 看一看…";
+"Investigation Details" = "调查详情";
 "Investigation Folder" = "调查文件夹";
 "Investigation Goal" = "调查目标";
+"Investigation Options" = "调查选项";
 "Investigation Scope" = "调查范围";
 "Investigation budget reached" = "调查已达到预算";
 "Investigation cancelled." = "调查已取消。";
@@ -1259,6 +1271,7 @@
 "Maven normally recreates compiled outputs and generated source on the next build." = "Maven 通常会在下次构建时重新生成编译产物与生成源码。";
 "Maximum discovery depth (1–32)" = "最大目录发现深度（1–32）";
 "Measure Folder" = "测量文件夹";
+"Measure This Folder Again" = "重新统计当前目录";
 "Measure the whole workspace" = "统计整个工作区";
 "Measure this folder locally first. AI starts only after you review the results and choose Start Investigation." = "先在本地测量此文件夹。审阅结果并点击“开始调查”后才会调用 AI。";
 "Measured Space" = "已统计空间";
@@ -1356,6 +1369,7 @@
 "No changed observations in this directory." = "此目录中未观察到变化。";
 "No cleanup history" = "暂无清理记录";
 "No cleanup history yet." = "暂无清理记录。";
+"No cleanup rules to review for this folder." = "此目录暂无可审阅的清理规则。";
 "No compatible installer is available for this installation scope." = "没有适用于此安装范围的兼容安装程序。";
 "No compatible update is available." = "暂无兼容的更新。";
 "No configuration file was found in the detected sources." = "未找到配置文件。";
@@ -1785,6 +1799,7 @@
 "Refresh Status" = "刷新状态";
 "Refresh Tools & Services" = "刷新工具与服务";
 "Refresh Versions" = "刷新版本";
+"Refresh the scan before reviewing cleanup." = "请刷新扫描后再审阅清理。";
 "Refresh to update extension totals after cleanup." = "清理后请刷新，以更新扩展名统计。";
 "Refreshing affected cleanup locations…" = "正在重新检查受影响的项目…";
 "Registered Projects" = "已登记项目";
@@ -2145,6 +2160,7 @@
 "Selections across locations are reviewed together. Filtering keeps your selection." = "不同位置的所选项目将合并审阅，筛选不会清除选择。";
 "Send Feedback…" = "提交反馈…";
 "Sends relative folder names, sizes and your answers to the selected service. File contents and absolute home paths are excluded. Results are saved locally." = "向所选服务发送相对文件夹名称、大小和你的回答，不发送文件内容及个人目录的绝对路径。结果保存在本机。";
+"Sends relative names, sizes and your answers. File contents stay on this Mac." = "发送相对名称、大小和你的回答。文件内容留在本机。";
 "Sequel Ace caches" = "Sequel Ace 缓存";
 "Sequel Pro caches" = "Sequel Pro 缓存";
 "Serious" = "明显升温";
@@ -2249,9 +2265,11 @@
 "Some applications could not be fully inspected. Review ownership notices before selecting associated files." = "部分应用未能完整检查。选择关联文件前，请查看归属提示。";
 "Some browser data could not be accessed. Review Full Disk Access and your exclusions, then scan again." = "部分浏览器数据无法访问。请检查完全磁盘访问权限和排除项，然后重新扫描。";
 "Some browser profiles could not be scanned. Accessible sources are shown below." = "部分浏览器配置无法扫描，以下显示可访问的来源。";
+"Some cloud folder contents are online only." = "部分云端目录内容仅在线可用。";
 "Some developer tool locations could not be read." = "部分工具位置无法读取。";
 "Some files belong to another user." = "部分文件属于其他用户。";
 "Some files could not be permanently removed. Other eligible files were processed." = "部分文件无法永久删除，其他可清理内容已继续处理。";
+"Some folders need disk access." = "部分目录需要磁盘访问权限。";
 "Some history records or locations could not be verified." = "部分历史记录或位置无法核验。";
 "Some installed applications share a bundle identifier. Their caches were not included." = "部分已安装应用使用相同的 Bundle ID，其缓存未被纳入。";
 "Some items could not be removed. Review the result." = "部分项目未能移除，请查看处理结果。";
@@ -2274,6 +2292,7 @@
 "Some startup definitions could not be inspected." = "部分启动项配置无法检查。";
 "Some startup entries could not be read." = "部分启动项条目无法读取。";
 "Some startup sources could not be read. The list may be incomplete." = "部分启动项来源无法读取，列表可能不完整。";
+"Some storage could not be measured." = "部分空间暂未统计。";
 "Some tools could not be checked. Open the owning tool, then check again." = "部分工具未完成检查。请打开所属工具后重新检查。";
 "Sort" = "排序";
 "Sort applications" = "应用排序";
@@ -2513,7 +2532,7 @@
 "The operation will stop at a safe boundary. Unstarted items will stay unchanged. Review processed items in History; they are not automatically restored." = "操作将在安全边界停止，尚未开始的项目保持原状。已处理内容可在操作记录中查看，不会自动恢复。";
 "The original cleanup match could not be reproduced." = "无法重新核验原清理规则的匹配结果。";
 "The output file already exists. Choose another filename; existing files were preserved." = "目标文件已存在，请使用其他文件名；现有文件已保留。";
-"The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder." = "本次概览已分析 8 个目录。请审阅已有发现，再选择具体子目录继续调查。";
+"The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder." = "本次概览已达到 8 个目录的上限。";
 "The owner or leftover scope changed. Scan again." = "所属应用或残留范围已变化，请重新扫描。";
 "The owning application regenerates these caches; future launches or builds may require downloads." = "所属应用会重新生成这些缓存；之后启动或构建时可能需要重新下载。";
 "The package inventory is incomplete. Refresh it before selecting updates." = "软件包盘点不完整，请刷新后再选择更新。";
@@ -2599,6 +2618,7 @@
 "This application requires elevated access. Automatic administrator removal is not supported." = "此应用需要管理员权限，暂不支持自动提权卸载。";
 "This backend has no verified disk reclamation adapter. Containers and volumes are not stopped or removed to shrink a disk." = "当前后端没有已核实的磁盘回收适配，不会通过停止或删除容器、卷来缩小磁盘。";
 "This cannot be undone through Shou. Each source commits separately; a failure may leave a partial result. Cloud-synced copies and other browser data remain outside this scope." = "此操作无法通过 Shou 撤销。各来源分别提交，失败时可能仅部分完成。云端同步副本及其他浏览器数据不在本次范围内。";
+"This category is unavailable." = "此类别暂时无法核实。";
 "This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running." = "此操作仅更改任务开关，不会停止正在运行的实例；启动条件仍可能阻止任务运行。";
 "This changes startup configuration for the selected items. Running processes are not terminated." = "此操作会更改所选项目的启动配置，不会终止正在运行的进程。";
 "This changes the current user's launchd override for %@. Existing processes are not terminated." = "这会修改当前用户对 %@ 的 launchd 覆盖设置，不会终止已经运行的进程。";

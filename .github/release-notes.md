@@ -1,21 +1,23 @@
-Shou v0.26.0 improves feedback during long operations and expands storage maintenance on macOS.
+Shou v0.27.0 improves Space Analysis, cleanup and Docker storage on macOS.
 
-- Developer Tools names the package and action while Homebrew works. The installation review opens on the version page, and the inventory refresh continues in the background after the result is ready.
-- Software Updates checks Homebrew or mise in the background. Search and navigation stay available during the check.
-- Docker cleanup shows the current verification or removal step, verified removal counts and the disk reclamation phase. Copy an AI cleanup prompt with the selected Docker context and a bounded inventory summary. Eligible Colima VZ cleanup defaults to online disk reclamation.
-- Space Analysis inspects unused SQLite pages and can compact eligible local databases through SQLite while preserving existing records. The Shou storage directory has direct reviews for rebuildable indexes and finished cleanup records with file lists.
-- Smart Cleanup shows per-app quit outcomes inline. Cleanup history and retention reviews use a more efficient lookup for saved file lists.
+- Space Analysis and Large Files now read valid cleanup lists that include names beginning with a hyphen. If a selected item's saved file list fails verification before removal, Shou reports that item and continues with independently verified selections.
+- Find Cleanup Candidates opens AI investigation for the current or selected folder. Results prioritize paths ready for review and folders that need a closer look. Cleanup still uses the existing local review and confirmation.
+- Space Analysis counts local disk usage for cloud placeholders and retries small folders that change while being read. Coverage details identify the folders that need access or another scan.
+- Docker storage retains independently verified containers and volumes when image or disk-usage queries time out. Cleanup rechecks the selected categories and their current references.
 
-macOS 14 or later on Apple Silicon and Intel. App downloads are Developer ID signed and Apple notarized. Windows 11 x64 and ARM64 downloads remain unsigned self-contained previews with restricted mutation capabilities.
+Windows 11 x64 and ARM64 are available as unsigned, self-contained previews. Windows already reviews eligible storage selections separately and keeps unavailable items out of the removal plan. Public cleanup, uninstall and startup changes remain gated. The macOS AI investigation, Docker and Colima storage tools, SQLite compaction and cloud-file accounting changes are macOS features.
+
+macOS 14 or later on Apple Silicon and Intel. App downloads use Developer ID signing and Apple notarization.
 
 简体中文
 
-Shou v0.26.0 改善 macOS 长任务的反馈，并增加存储维护入口。
+Shou v0.27.0 改进 macOS 的空间分析、清理和 Docker 存储管理。
 
-- 开发者工具安装或卸载时会显示 Homebrew 正在处理的软件。安装审阅在版本页展开，结果就绪后自动在后台刷新安装列表。
-- 软件更新在后台检查 Homebrew 或 mise，期间可继续搜索和切换页面。
-- Docker 清理显示当前核验或移除阶段、已核实的移除数量和磁盘回收进度。可复制包含 Docker 环境与盘点摘要的 AI 清理提示词，符合条件的 Colima VZ 清理默认启用在线回收。
-- 空间分析可检查 SQLite 空闲页，支持对符合条件的本地数据库压缩并保留现有记录。Shou 存储目录提供扫描索引和已完成清理记录的直接审阅入口。
-- 智能清理在列表内逐项显示应用退出结果。操作记录和存储审阅减少了查找文件清单的重复工作。
+- 空间分析和大文件清理可读取包含连字符开头文件名的有效清单。若某项保存的清单在删除前无法通过核验，结果页会显示该项及原因，其余通过核验的独立选择继续处理。
+- “查找可清理项”直接打开当前或所选目录的 AI 调查。结果优先展示可审阅路径和需要进一步核实的目录，清理仍使用本地审阅和确认。
+- 空间分析按本机占用统计云端占位文件，读取期间变化的小目录会重新测量。覆盖详情指出哪些目录需要访问权限或重扫。
+- Docker 镜像或占用统计超时后，仍可查看独立核实的容器和卷。清理前复核所选类别和当前引用。
 
-支持 macOS 14 及以上、Apple Silicon 和 Intel。macOS 应用下载使用 Developer ID 签名并通过 Apple 公证。Windows 11 x64 和 ARM64 下载为未签名自包含预览，变更能力受限。
+Windows 11 x64 和 ARM64 提供未签名自包含预览。Windows 已支持逐项审阅空间选择，并将不可处理项排除在计划之外。公开清理、卸载和启动项变更仍受限。内置 AI 调查、Docker 和 Colima 存储专项、SQLite 压缩及云端文件计量改进由 macOS 提供。
+
+支持 macOS 14 及以上、Apple Silicon 和 Intel。macOS 应用下载使用 Developer ID 签名并通过 Apple 公证。

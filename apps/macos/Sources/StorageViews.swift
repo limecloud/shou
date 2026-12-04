@@ -118,7 +118,7 @@ private struct StorageAnalysisView: View {
         }
     }
     private var coverageDescription: String {
-        model.t(session.actionableCoverage.isEmpty ? "System-managed locations are excluded from analysis." : "Some locations in this folder need attention.")
+        model.t(session.actionableCoverage.isEmpty ? "Some storage could not be measured." : "Complete This Scan")
     }
     private var investigationPath: String {
         if session.selected.count == 1, let path=session.selected.first, session.index.nodes[path]?.kind == "directory" { return path }
@@ -148,8 +148,8 @@ private struct StorageAnalysisView: View {
                 }.buttonStyle(.borderless).font(ShouType.body).fixedSize(horizontal: true, vertical: false)
             }.frame(maxWidth: .infinity, alignment: .leading)
             viewMode
-            Button { model.ai.requestLaunch(app: model, path: absolute(investigationPath)) } label: {
-                Label(model.t("Investigate"), systemImage: "sparkles")
+            Button { model.ai.openFromStorage(app: model, targetScope: investigationPath) } label: {
+                Label(model.t("Find Cleanup Candidates"), systemImage: "sparkles")
             }.disabled(session.loadingDirectory || model.busy).help(model.t("Investigate this folder with your model"))
                 .accessibilityIdentifier("storage.investigate")
             Menu {
@@ -225,7 +225,7 @@ private struct StorageAnalysisView: View {
                 }
                 .focusable().focusEffectDisabled().focused($keyboardArea, equals: .list)
                 .onKeyPress(keys: [.space, .escape, "a"], action: handleKeyPress)
-                .onChange(of: session.focus) { _, path in if let path { withAnimation { proxy.scrollTo(path, anchor: .center) } } }
+                .onChange(of: session.focus) { _, path in if let path { proxy.scrollTo(path, anchor: .center) } }
             }
             if session.children.isEmpty {
                 Text(model.t(session.query.isEmpty ? "This folder is empty." : "No matching items.")).font(ShouType.body).foregroundStyle(ShouPalette.secondary).padding()
@@ -254,13 +254,13 @@ private struct StorageAnalysisView: View {
             Image(nsImage: NSWorkspace.shared.icon(forFile: absolute(node.path))).resizable().frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(node.name).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                    Text(node.name).font(ShouType.body.weight(.medium)).lineLimit(1).truncationMode(.middle)
                     if node.isComplete == false {
                         Image(systemName: "exclamationmark.circle").foregroundStyle(ShouPalette.warning)
                             .help(model.t("Incomplete measurement. The displayed size is a lower bound."))
                     }
                     Spacer(minLength: 4)
-                    Text(measuredSize(node, model: model)).font(.system(size: 12, weight: .medium, design: .rounded)).monospacedDigit().foregroundStyle(ShouPalette.secondary)
+                    Text(measuredSize(node, model: model)).font(ShouType.caption.weight(.medium)).monospacedDigit().foregroundStyle(ShouPalette.secondary)
                 }
                 GeometryReader { geo in
                     Capsule().fill(color(node.path).opacity(0.65)).frame(width: max(2, geo.size.width * min(1, Double(node.allocatedBytes) / Double(max(1, session.index.nodes[session.path]?.allocatedBytes ?? 1)))))
@@ -294,8 +294,6 @@ private struct StorageAnalysisView: View {
                 .focusable().focusEffectDisabled().focused($keyboardArea, equals: .map)
                 .onKeyPress(keys: [.space, .escape, "a"], action: handleKeyPress)
             HStack {
-                Image(systemName: "cursorarrow").foregroundStyle(ShouPalette.secondary)
-                Text(model.t("Click to inspect. Double-click a folder to open it.")).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
                 Spacer()
                 if let path = session.focus, let focused = session.index.nodes[path] {
                     SQLiteStorageAction(model: model, session: session, node: focused)
@@ -373,39 +371,46 @@ struct StorageCoverageView: View {
     var session: StorageSession
     var dismiss: () -> Void
     @State private var copied: String?
-    @State private var showingSystem=false
-    private var notes: [StorageCoverageNote] { session.coverageNotes.filter { showingSystem || !$0.systemManaged } }
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        let notes=session.coverageNotes
+        let needsAccess=notes.contains(where: \.needsDiskAccess)
+        let canRetry=notes.contains(where: \.canRetry)
+        VStack(alignment: .leading, spacing: 12) {
             Text(model.t("Scan Coverage")).font(ShouType.body.weight(.semibold))
-            Text(model.t("Only measured space is included. Complete folders remain available even when another location cannot be read."))
-                .font(ShouType.body).foregroundStyle(ShouPalette.secondary).fixedSize(horizontal: false, vertical: true)
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(notes.prefix(50).enumerated()), id: \.offset) { _, note in
-                        noteRow(note)
-                    }
-                }.padding(.trailing, 8)
-            }.frame(maxHeight: 280)
-            if notes.isEmpty { Text(model.t("No access changes are needed for system-managed locations.")).font(ShouType.body).foregroundStyle(ShouPalette.secondary) }
-            if notes.count > 50 {
-                Text(model.t("Showing the first 50 scan notes.")).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+            if needsAccess {
+                Text(model.t("Some folders need disk access.")).font(ShouType.body)
+                Button(model.t("Review Disk Access…")) {
+                    dismiss()
+                    Task { @MainActor in await Task.yield(); model.scanAccess.showingSetup=true }
+                }.buttonStyle(.borderedProminent).disabled(model.busy)
+            } else if canRetry {
+                Text(model.t("Some storage could not be measured.")).font(ShouType.body)
+                Button(model.t("Measure This Folder Again")) {
+                    dismiss()
+                    session.rescanCurrentFolder(app: model)
+                }.buttonStyle(.borderedProminent).disabled(model.busy)
+            } else if notes.contains(where: { ["cloud_placeholder", "cloud_directory_unmeasured"].contains($0.code) }) {
+                Text(model.t("Cloud folders stay online. The scan measures local storage.")).font(ShouType.body)
+            } else {
+                Text(model.t("Some storage could not be measured.")).font(ShouType.body)
             }
-            if session.coverageNotes.contains(where: \.systemManaged) {
-                Toggle(model.t("Show system-managed locations"), isOn: $showingSystem).font(ShouType.caption)
+            if !notes.isEmpty {
+                ShouDivider()
+                DisclosureGroup(model.t("Details")) {
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 12) {
+                            ForEach(Array(notes.prefix(50).enumerated()), id: \.offset) { _, note in
+                                noteRow(note)
+                            }
+                            if notes.count > 50 {
+                                Text(model.t("Showing the first 50 scan notes.")).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+                            }
+                        }.padding(.vertical, 8)
+                    }.frame(maxHeight: 210)
+                }.font(ShouType.caption)
             }
-            Divider()
-            HStack {
-                if model.scanAccess.needsAccess {
-                    Button(model.t("Finish Setup…")) {
-                        dismiss()
-                        Task { @MainActor in await Task.yield(); model.scanAccess.showingSetup=true }
-                    }
-                }
-                Spacer()
-                Button(model.t("Rescan This Folder")) { dismiss(); session.rescanCurrentFolder(app: model) }.disabled(model.busy)
-            }
-        }.padding(20).frame(width: 460)
+        }.frame(width: 300, alignment: .leading).padding(16)
+            .foregroundStyle(ShouPalette.text).tint(ShouPalette.accent).background(ShouPalette.surface)
     }
     private func noteRow(_ note: StorageCoverageNote) -> some View {
         let issue=note.code + ": " + note.path
@@ -417,11 +422,11 @@ struct StorageCoverageView: View {
                     Text(ProgressPresentation.shortPath(note.path)).font(ShouType.caption)
                         .foregroundStyle(ShouPalette.secondary).textSelection(.enabled).help(note.path)
                 }
-                if !note.systemManaged && ["authorization_required", "unreadable", "unreadable_directory"].contains(note.code) {
-                    HStack {
-                        AccessRecoveryControls(model:model,requirement:note.code == "authorization_required" ? .fullDiskAccess : .administrator)
-                        Button(model.t("Reveal in Finder")) { session.reveal(note.path) }
-                    }.font(ShouType.caption).buttonStyle(.link)
+                if !note.systemManaged && ["unreadable", "unreadable_directory"].contains(note.code) {
+                    AccessRecoveryControls(model:model,requirement:.administrator) {
+                        dismiss()
+                        session.rescanCurrentFolder(app: model)
+                    }.buttonStyle(.link)
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
             if !note.path.isEmpty {
@@ -441,6 +446,7 @@ struct StorageCoverageView: View {
         case "unreadable", "unreadable_directory": "This location could not be read."
         case "changed_during_scan", "changed_directory": "This location changed during scanning."
         case "cloud_placeholder": "Cloud-only content was not downloaded."
+        case "cloud_directory_unmeasured": "Some cloud folder contents are online only."
         case "cross_filesystem": "This location belongs to another volume."
         case "resource_limit": "This location exceeded a scan resource boundary."
         case "additional_coverage_issues": "Additional scan notes are summarized here."
@@ -474,21 +480,25 @@ private struct StorageTreemap: View {
                     if let node=lookup[tile.id] {
                         let selected=session.isSelected(node.path), focused=session.focus == node.path || session.hovered == node.path
                         ZStack(alignment: .topTrailing) {
-                            RoundedRectangle(cornerRadius: 5).fill(color(node.path).gradient)
+                            Rectangle().fill(color(node.path).opacity(focused || selected ? 0.37 : 0.20))
                             if tile.width > 65 && tile.height > 42 {
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text(node.kind == "remainder" ? model.t("Other Entries") : node.name).font(.system(size: tile.width > 200 ? 15 : 12, weight: .medium)).lineLimit(2).truncationMode(.middle)
-                                    Text(measuredSize(node, model: model)).font(.system(size: ShouDesign.captionFontSize, design: .rounded)).monospacedDigit().opacity(0.85)
-                                }.padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).foregroundStyle(.white)
+                                    Text(node.kind == "remainder" ? model.t("Other Entries") : node.name).font(ShouType.body.weight(.medium)).lineLimit(2).truncationMode(.middle)
+                                    Text(measuredSize(node, model: model)).font(ShouType.caption.monospacedDigit()).foregroundStyle(ShouPalette.secondary)
+                                }.padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading).foregroundStyle(ShouPalette.text)
                             }
                             if tile.width > 45 && tile.height > 40, session.reason(node) == nil {
                                 Button { session.toggle(node, app: model) } label: {
-                                    Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(.system(size: 19)).foregroundStyle(.white).shadow(radius: 2)
+                                    Image(systemName: selected ? "checkmark.circle.fill" : "circle").font(ShouType.body)
+                                        .foregroundStyle(selected ? ShouPalette.accent : ShouPalette.secondary)
                                 }.buttonStyle(.plain).padding(8).disabled(model.busy)
                                     .accessibilityLabel(model.t("Select Item") + " " + node.name)
                             }
                         }
-                        .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(selected || focused ? 0.95 : 0.15), lineWidth: selected || focused ? 3 : 1) }
+                        .overlay {
+                            Rectangle().strokeBorder(selected || focused ? ShouPalette.accent : ShouPalette.border, lineWidth: ShouDesign.hairlineWidth)
+                                .allowsHitTesting(false)
+                        }
                         .frame(width: max(0, tile.width-3), height: max(0, tile.height-3))
                         .contentShape(Rectangle())
                         .onTapGesture(count: 2) { if node.kind == "directory" { session.navigate(node.path) } }
@@ -514,6 +524,6 @@ private struct StorageTreemap: View {
                     }
                 }
             }
-        }.frame(minHeight: 220).background(.quaternary.opacity(0.2), in: RoundedRectangle(cornerRadius: 8))
+        }.frame(minHeight: 220).background(ShouPalette.surface)
     }
 }

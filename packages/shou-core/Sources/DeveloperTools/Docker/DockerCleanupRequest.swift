@@ -15,6 +15,7 @@ extension DockerStorageScan {
             context: inventory.context.name,
             measuredAt: createdAt,
             objectCounts: Dictionary(grouping: inventory.objects) { $0.kind.rawValue }.mapValues { $0.count },
+            unverifiedCategories: inventory.unavailableKinds,
             selectedCount: selectedCount,
             omittedCount: max(0, candidates.count - objectLimit),
             objects: candidates.prefix(objectLimit).map { object in
@@ -72,6 +73,7 @@ private struct DockerCleanupSnapshot: Encodable {
     let context: String
     let measuredAt: Date
     let objectCounts: [String: Int]
+    let unverifiedCategories: [DockerStorageKind]?
     let selectedCount: Int
     let omittedCount: Int
     let objects: [Object]

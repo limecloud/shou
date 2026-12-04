@@ -65,7 +65,9 @@ The footer shows selected count, selected capacity and a prominent large red Del
 
 Space Analysis and Large Files retain their existing [storage contract](../product/space-analysis.md). Map area represents occupancy, not blanket cleanup eligibility. Shou and Docker data roots expose dedicated storage actions. Docker review pins the local context and provides **Copy AI Cleanup Prompt** in the selection footer. Volume-data consent and disk reclamation appear inline. Selecting objects defaults to reclamation when online TRIM is verified, and the final button identifies whether confirmation includes it.
 
-Batch preparation skips individual permission failures, disappeared or incomplete targets and continues checking independent selections; an entirely blocked batch starts no removal. Results show success/skip/failure totals, affected names and reasons by default. Each Path disclosure reveals its full path on demand. Preparation skips belong to the current result and do not imply execution history or successful cleanup.
+On macOS, the simple Space Analysis map uses muted tiles and 0.5 pt outlines. An accent outline and checkmark mark selected entries. Find Cleanup Candidates opens the inspector for the current scope. Cleanup candidates and follow-up folders appear before evidence, models and usage. Review shows current matches and estimated space before the existing confirmation and receipt. Scan coverage leads with the relevant access or remeasurement action and keeps affected paths in Details.
+
+Batch preparation skips individual permission failures, disappeared or incomplete targets and continues checking independent selections. On macOS, an unreadable individual plan detected before execution also appears as a skip with its reason. An entirely blocked batch starts no removal. Results show success, skip and failure totals, affected names and reasons by default. Each Path disclosure reveals its full path on demand. Pre-execution skips appear in the current result.
 
 ## Applications and projects
 

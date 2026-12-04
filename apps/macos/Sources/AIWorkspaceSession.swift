@@ -36,13 +36,14 @@ import ShouPlatform
     var savedInvestigations: [AIInvestigation]=[]
     var showingHistory=false
     var loadingHistory=false
+    var preparingFollowUp=false
     private var restoredRoot: String?
     private var task: Task<Void, Never>?
     private var activeService: AIInvestigationService?
     private var directoryPanel: NSOpenPanel?
     func networkPermit() -> AIRequestPermit { gate.permit() }
     func requestLaunch(app: AppModel, path: String? = nil) {
-        guard !app.busy, directoryPanel == nil else { return }
+        guard !app.busy, !preparingFollowUp, directoryPanel == nil else { return }
         loadConnections()
         if let path {
             do { launch=AILaunchTarget(path: try NativeDirectorySelection.path(for: URL(fileURLWithPath: path))) }
@@ -124,6 +125,15 @@ import ShouPlatform
         showingInspector=true; loadConnections()
         if investigation == nil && !running { prepare(app: app) }
     }
+    func openFromStorage(app: AppModel, targetScope: String) {
+        guard !app.busy, !preparingFollowUp else { return }
+        showingInspector=true
+        guard !running, investigation?.status != .waiting else { return }
+        loadConnections()
+        if scanId != app.space.scan?.id || scope != targetScope || folder.isEmpty {
+            prepare(app: app, scope: targetScope)
+        }
+    }
     func prepare(app: AppModel, scope targetScope: String? = nil) {
         guard !running, let scan=app.space.scan else { return }
         investigation=nil; answers=[:]; request=""; issue=nil; restoredRoot=nil
@@ -138,7 +148,7 @@ import ShouPlatform
         return app.space.scan?.id != scanId || app.space.hasChanges || investigation.map { Date().timeIntervalSince($0.createdAt) >= 86400 } == true
     }
     func loadHistory(app: AppModel) {
-        guard !running, !loadingHistory else { return }
+        guard !running, !loadingHistory, !preparingFollowUp else { return }
         loadingHistory=true; showingHistory=true; issue=nil
         Task {
             defer { loadingHistory=false }
@@ -147,7 +157,7 @@ import ShouPlatform
         }
     }
     func restore(_ state: AIInvestigation, app: AppModel) {
-        guard !running, !loadingHistory, investigation?.status != .waiting, let engine=app.engine else { return }
+        guard !running, !loadingHistory, !preparingFollowUp, investigation?.status != .waiting, let engine=app.engine else { return }
         loadingHistory=true; issue=nil
         Task {
             defer { loadingHistory=false }
@@ -175,7 +185,8 @@ import ShouPlatform
         activeService=service; return service
     }
     func start(app: AppModel) {
-        guard enabled, !running, !stale(app: app), let connection=connections.first(where: { $0.id == connectionId }) else { return }
+        guard enabled, !running, !preparingFollowUp, !app.busy, !stale(app: app),
+              let connection=connections.first(where: { $0.id == connectionId && $0.usesMainModel }) else { return }
         do {
             let service=try service(app: app), scanId=scanId, scope=scope, request=request, locale=app.language.rawValue, goal=goal
             running=true; issue=nil; investigation=nil
@@ -188,6 +199,38 @@ import ShouPlatform
                 } catch { issue=error.localizedDescription }
             }
         } catch { issue=error.localizedDescription }
+    }
+    func prepareFollowUp(_ folder: AIObservedEvidence, app: AppModel) {
+        guard let investigation, let engine=app.engine,
+              investigation.followUpFolders?.contains(where: { $0.path == folder.path }) == true,
+              !app.busy, !app.space.scanning, !running, !importing, !loadingHistory, !preparingFollowUp else { return }
+        if stale(app: app) {
+            let relative=AIEvidencePolicy.relative(folder.path, scope: investigation.scope)
+            requestLaunch(app: app, path: StorageRemovalPolicy.absolute(root: self.folder, relative: relative))
+            return
+        }
+        preparingFollowUp=true
+        issue=nil
+        Task {
+            defer { preparingFollowUp=false }
+            do {
+                let service=try service(app: app)
+                let retentionRequest=try await service.followUpRequest(investigation.id, path: folder.path)
+                let scan=try await engine.storageScan(investigation.scanId)
+                _ = try await engine.storageDirectoryPage(scanId: scan.id, path: folder.path, limit: 1)
+                guard self.investigation?.id == investigation.id, !stale(app: app), !app.busy else { return }
+                loadConnections()
+                if connections.contains(where: { $0.id == investigation.connection.id && $0.usesMainModel }) {
+                    connectionId=investigation.connection.id
+                }
+                self.investigation=nil
+                answers=[:]
+                request=retentionRequest
+                goal=investigation.goal ?? .investigate
+                scope=folder.path
+                self.folder=StorageRemovalPolicy.absolute(root: scan.rootPath, relative: folder.path)
+            } catch { issue=error.localizedDescription }
+        }
     }
     func resume(app: AppModel) {
         guard enabled, !running, !stale(app: app), let investigation, investigation.status == .waiting else { return }
@@ -206,7 +249,7 @@ import ShouPlatform
         } catch { issue=error.localizedDescription }
     }
     func preview(_ advice: AIAdvice, app: AppModel) {
-        guard !running, !importing, !stale(app: app), let investigation else { return }
+        guard !running, !importing, !preparingFollowUp, !app.busy, !stale(app: app), let investigation else { return }
         importing=true
         Task {
             defer { importing=false }

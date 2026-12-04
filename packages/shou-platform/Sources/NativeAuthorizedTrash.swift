@@ -34,7 +34,7 @@ enum NativeAuthorizedTrash {
         let trash=try SecurePaths.directory(home + "/.Trash")
         defer { close(trash) }
         var original=stat(), trashInfo=stat()
-        guard let root=manifest.first, fstatat(source, sourceName, &original, AT_SYMLINK_NOFOLLOW) == 0,
+        guard let root=manifest.first(where: { $0.path == "." }), fstatat(source, sourceName, &original, AT_SYMLINK_NOFOLLOW) == 0,
               SecurePaths.entry(original, path: ".") == root.metadata,
               fstat(trash, &trashInfo) == 0, trashInfo.st_uid == uid, trashInfo.st_mode & 0o077 == 0,
               original.st_dev == trashInfo.st_dev else {

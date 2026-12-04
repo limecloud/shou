@@ -29,7 +29,7 @@ enum NativeAuthorizedFileSystem {
               (privateTrash || !compared.hasPrefix(comparedHome + "/.trash/")),
               !sensitive.contains(where: { let protected=$0.lowercased(); return compared == protected || compared.hasPrefix(protected + "/") || protected.hasPrefix(compared + "/") }),
               path != data, !manifest.isEmpty, manifest.count <= 1_000_000,
-              manifest.first?.path == ".", ["directory", "file"].contains(manifest.first?.kind ?? ""),
+              let root=manifest.first(where: { $0.path == "." }), ["directory", "file"].contains(root.kind),
               Set(manifest.map(\.path)).count == manifest.count,
               manifest.allSatisfy({ entry in
                   entry.owner == uid && ["directory", "file", "symlink"].contains(entry.kind) &&
@@ -41,7 +41,7 @@ enum NativeAuthorizedFileSystem {
         defer { close(parent) }
         var metadata=stat()
         guard fstatat(parent, name, &metadata, AT_SYMLINK_NOFOLLOW) == 0,
-              SecurePaths.entry(metadata, path: ".") == manifest[0].metadata else {
+              SecurePaths.entry(metadata, path: ".") == root.metadata else {
             throw ShouError("plan_stale", "The selected item changed before authorized removal.")
         }
     }

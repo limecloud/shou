@@ -5,7 +5,10 @@ import ShouPlatform
 private func generatedPagedTarget(_ fixture: Fixture) throws {
     let directory=fixture.workspace.appendingPathComponent("generated-cache")
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    for index in 0..<5000 { try Data("generated".utf8).write(to: directory.appendingPathComponent("file-\(index).bin")) }
+    for index in 0..<5000 {
+        let name=index == 0 ? "-cache.bin" : "file-\(index).bin"
+        try Data("generated".utf8).write(to: directory.appendingPathComponent(name))
+    }
 }
 
 func storageManifestPagesVerifyCorruptionAndRetention() async throws {
@@ -16,6 +19,7 @@ func storageManifestPagesVerifyCorruptionAndRetention() async throws {
     let scan=try await engine.scanStorage(path: fixture.workspace.path)
     let plan=try await engine.createStorageRemovalPlan(scanId: scan.id, paths: ["generated-cache"], action: "permanent")
     try expect(plan.manifestFormatVersion == 1 && plan.items[0].manifest.count == 5001)
+    try expect(plan.items[0].manifest.prefix(2).map(\.path) == ["-cache.bin", "."])
     try expect(try plan.calculatedDigest() == plan.digest)
     let bytes=try require(fixture.store.read("storage-plans", id: plan.id))
     try expect(bytes.count < 4096)
@@ -31,15 +35,21 @@ func storageManifestPagesVerifyCorruptionAndRetention() async throws {
     try expect(preview.issues.isEmpty && !preview.records.contains { $0.collection == "storage-plan-manifests" || ($0.collection == "storage-plans" && $0.id == plan.id) })
     let page=try require(pages.first), original=try require(fixture.store.read("storage-plan-manifests", id: page))
     try fixture.store.write("storage-plan-manifests", id: page, data: Data("damaged generated page".utf8))
-    try await expectThrows { try await engine.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "corrupt-page") }
+    do {
+        _ = try await engine.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "corrupt-page")
+        throw CheckFailure(description: "A damaged page must prevent its plan from starting.")
+    } catch let error as ShouError {
+        try expect(error.code == "store_corrupt" && error.details["storage_plan_id"] == plan.id)
+    }
     try expect(try fixture.store.ids("history").isEmpty)
-    try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("generated-cache/file-0.bin").path))
+    try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("generated-cache/-cache.bin").path))
     try fixture.store.write("storage-plan-manifests", id: page, data: original)
     let loaded=try await engine.storageRemovalPlan(plan.id)
     try expect(loaded.items[0].manifest == plan.items[0].manifest)
     let receipt=try await engine.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "paged-fixture")
     try expect(receipt.state == "completed")
     try expect(try await engine.history(receipt.id).items[0].manifest == plan.items[0].manifest)
+    try expect(try await engine.inspectHistory(executionId: receipt.id).items[0].state == "purged")
     try expect(store.sizes("history-manifests").count == 2 && store.sizes("storage-plan-manifests").count == 2)
     try expect(store.sizes("storage-plans").count == 3 && store.sizes("storage-plans").allSatisfy { $0 < 4096 })
     try await expectThrows { try await engine.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "replay") }
@@ -88,7 +98,9 @@ func storageManifestCopyRechecksPagesBeforeJournalPublication() async throws {
         do {
             _ = try await engine.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "changed-source-page")
             throw CheckFailure(description: "Changed source pages must stop before journal publication or mutation.")
-        } catch let error as ShouError { try expect(error.code == "store_corrupt") }
+        } catch let error as ShouError {
+            try expect(error.code == "store_corrupt" && error.details["storage_plan_id"] == nil)
+        }
         try expect(try fixture.store.ids("history").isEmpty)
         try expect(try fixture.store.ids("history-manifests").isEmpty)
         try expect(try String(contentsOf: fixture.workspace.appendingPathComponent("generated-cache/file-0.bin"), encoding: .utf8) == "generated")
@@ -103,7 +115,7 @@ func storageManifestInterruptedPublicationAndLegacyPlans() async throws {
     let scan=try await engine.scanStorage(path: fixture.workspace.path)
     try await expectThrows { try await engine.createStorageRemovalPlan(scanId: scan.id, paths: ["generated-cache"], action: "permanent") }
     try expect(try fixture.store.ids("storage-plans").isEmpty && fixture.store.ids("history").isEmpty)
-    try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("generated-cache/file-0.bin").path))
+    try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("generated-cache/-cache.bin").path))
     let working=ShouEngine(store: fixture.store, filesystem: fixture.fs)
     var plan=try await working.createStorageRemovalPlan(scanId: scan.id, paths: ["project/target"], action: "permanent")
     plan.manifestFormatVersion=nil
@@ -112,7 +124,7 @@ func storageManifestInterruptedPublicationAndLegacyPlans() async throws {
     try expect(try await working.storageRemovalPlan(plan.id).items[0].manifest == plan.items[0].manifest)
     let receipt=try await working.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "legacy-plan-fixture")
     try expect(receipt.state == "completed")
-    try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("generated-cache/file-0.bin").path))
+    try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("generated-cache/-cache.bin").path))
 }
 
 func permanentVerificationCancellationDoesNotRemoveFiles() async throws {

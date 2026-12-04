@@ -18,11 +18,18 @@ public actor AIInvestigationService {
         self.engine=engine; self.store=store; self.credentials=credentials
         self.permit=permit; self.decisions=decisions
     }
-    public func read(_ id: String) throws -> AIInvestigation { try load(id).state }
+    public func read(_ id: String) throws -> AIInvestigation { try load(id).result }
+    public func followUpRequest(_ id: String, path: String) throws -> String {
+        let checkpoint=try load(id)
+        guard checkpoint.result.followUpFolders?.contains(where: { $0.path == path }) == true else {
+            throw ShouError("ai_scope_denied", "Choose a folder shown in the investigation results.")
+        }
+        return checkpoint.initialRequest ?? (checkpoint.questionCount == 0 ? checkpoint.retention?.first : nil) ?? ""
+    }
     public func list() throws -> [AIInvestigation] {
         var values: [AIInvestigation]=[], bytes=0
         for record in try store.records("ai-investigations").sorted(by: { $0.modifiedAt > $1.modifiedAt }).prefix(100) {
-            let state=try load(record.id).state, size=try Codec.encode(state).count
+            let state=try read(record.id), size=try Codec.encode(state).count
             guard bytes + size <= 2_097_152 else { break }
             values.append(state); bytes += size
         }
@@ -61,7 +68,8 @@ public actor AIInvestigationService {
         #endif
         let checkpoint=InvestigationCheckpoint(state: state, messages: messages,
                                                pendingCalls: [], observedDirectories: [], questionCount: 0, locale: locale, retention: request.isEmpty ? [] : [request],
-                                               routing: goal == .space || connection.strategy == .decisionFirst ? InvestigationRouting() : nil, runtime: PortableModelRuntime.preferred ? "portable" : nil)
+                                               routing: goal == .space || connection.strategy == .decisionFirst ? InvestigationRouting() : nil,
+                                               runtime: PortableModelRuntime.preferred ? "portable" : nil, initialRequest: request)
         return await run(checkpoint, progress: progress)
     }
 
@@ -141,14 +149,19 @@ public actor AIInvestigationService {
             try Task.checkCancellation()
             try await evidence.publish()
             if checkpoint.routing != nil && checkpoint.routing?.escalated != true,
-               try await InvestigationRouter.run(evidence) { return await evidence.value().state }
+               try await InvestigationRouter.run(evidence) { return await evidence.value().result }
             var current=await evidence.value()
             try permit.check()
-            if checkpoint.routing?.escalated != true && current.routing?.escalated == true {
+            if checkpoint.routing?.escalated != true, let route=current.routing, route.escalated {
+                let observed=current.state.evidence.map { item in
+                    AIObservedEvidence(path: AIEvidencePolicy.relative(item.path, scope: current.state.scope),
+                                       allocatedBytes: item.allocatedBytes, complete: item.complete)
+                }
+                let unresolved=[route.current].compactMap { $0 } + route.queue
                 let context=try Codec.encode(JSONValue.object([
-                    "observed_metadata": try .from(current.state.evidence.map { item in
-                        AIObservedEvidence(path: AIEvidencePolicy.relative(item.path, scope: current.state.scope), allocatedBytes: item.allocatedBytes, complete: item.complete)
-                    }), "retention": .array((current.retention ?? []).map(JSONValue.string)),
+                    "observed_metadata": try .from(observed),
+                    "unresolved_directories": .array(unresolved.map(JSONValue.string)),
+                    "retention": .array((current.retention ?? []).map(JSONValue.string)),
                     "reason": .array((current.state.escalationReasons ?? []).map(JSONValue.string))]))
                 let text=String(decoding: context, as: UTF8.self)
                 if current.runtime == "portable" { current.messages=try PortableModelRuntime.append(current.messages, text: text) }

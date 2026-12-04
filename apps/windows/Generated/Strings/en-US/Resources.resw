@@ -1362,6 +1362,9 @@
   <data name="sa606f2b38bcac5d1db875cd3" xml:space="preserve">
     <value>Choose a folder or enter a relative pattern.</value>
   </data>
+  <data name="s6d6b3bef33f71b2e1ba578e3" xml:space="preserve">
+    <value>Choose a folder shown in the investigation results.</value>
+  </data>
   <data name="s2f717d142d2bc7c9b827bd71" xml:space="preserve">
     <value>Choose a local folder without links.</value>
   </data>
@@ -1533,6 +1536,9 @@
   <data name="s9f1b237b5dc314edb0dafba4" xml:space="preserve">
     <value>Cleanup</value>
   </data>
+  <data name="s2dd32ccc32e7795c039a44b6" xml:space="preserve">
+    <value>Cleanup Candidates</value>
+  </data>
   <data name="s1f753a955ed9febca85f2517" xml:space="preserve">
     <value>Cleanup Category</value>
   </data>
@@ -1665,6 +1671,9 @@
   <data name="s510a29956f6c7117ad80f3c3" xml:space="preserve">
     <value>Close the browser first. Cleaning permanently deletes selected database records. It does not move them to Trash or provide restore. No sources are selected automatically.</value>
   </data>
+  <data name="s797d5f1d5e94e6e711b02c1f" xml:space="preserve">
+    <value>Cloud folders stay online. The scan measures local storage.</value>
+  </data>
   <data name="s90088b66a535022f7bfa1585" xml:space="preserve">
     <value>Cloud-only content was not downloaded.</value>
   </data>
@@ -1745,6 +1754,9 @@
   </data>
   <data name="s143b270a32602d412babf272" xml:space="preserve">
     <value>Complete</value>
+  </data>
+  <data name="seca6eb1613a819f05954de68" xml:space="preserve">
+    <value>Complete This Scan</value>
   </data>
   <data name="s22a970d2e5b1cc233e462be7" xml:space="preserve">
     <value>Completed</value>
@@ -1914,8 +1926,14 @@
   <data name="scbd6c77d55833c2da3972694" xml:space="preserve">
     <value>Continue Scanning This Directory</value>
   </data>
+  <data name="s37b800e654f16f785efcb699" xml:space="preserve">
+    <value>Continue to Cleanup</value>
+  </data>
   <data name="sd98727e06ab1bda874028e7f" xml:space="preserve">
     <value>Use Accessible Folders</value>
+  </data>
+  <data name="s1953d4224c690760e949d1b7" xml:space="preserve">
+    <value>Continuing also saves this rule for future scans.</value>
   </data>
   <data name="s141395eb35564fe50baa1839" xml:space="preserve">
     <value>Cookies</value>
@@ -2388,8 +2406,14 @@
   <data name="sf0f09afa19d76623d92f7967" xml:space="preserve">
     <value>Containers</value>
   </data>
+  <data name="s35654b5c1aa9b284750a734d" xml:space="preserve">
+    <value>Docker could not verify</value>
+  </data>
   <data name="s46fb7f26123ea1d270096763" xml:space="preserve">
     <value>Images</value>
+  </data>
+  <data name="s1281c901f48bbb9ba4fb71f5" xml:space="preserve">
+    <value>Docker is slow to respond. Check that the selected environment is running, then check again.</value>
   </data>
   <data name="s144c4498d21db971320c17f4" xml:space="preserve">
     <value>Docker storage</value>
@@ -2697,6 +2721,9 @@
   <data name="s0a0f2a034581c809141b62e9" xml:space="preserve">
     <value>Final Cut Pro caches</value>
   </data>
+  <data name="sef3d590938e256e5ce326faf" xml:space="preserve">
+    <value>Find Cleanup Candidates</value>
+  </data>
   <data name="s325f60fbc7ed91c5413fee95" xml:space="preserve">
     <value>Find Scan Locations</value>
   </data>
@@ -2777,6 +2804,9 @@
   </data>
   <data name="sacbd23e4e0768fb400106840" xml:space="preserve">
     <value>Folder relative to workspace</value>
+  </data>
+  <data name="sca147a48c9e067b01e0e7b6c" xml:space="preserve">
+    <value>Folders to Investigate Next</value>
   </data>
   <data name="s5fb458ceaaefce4b9e125bbc" xml:space="preserve">
     <value>Follow System</value>
@@ -3342,11 +3372,17 @@
   <data name="s7fdbbeacf3b17e3ca47672d0" xml:space="preserve">
     <value>Investigate with AI…</value>
   </data>
+  <data name="s7b08efad6e7bd6835869c6f0" xml:space="preserve">
+    <value>Investigation Details</value>
+  </data>
   <data name="s241cf44fc26c8e73844551ae" xml:space="preserve">
     <value>Investigation Folder</value>
   </data>
   <data name="s0b708ffc706ef9a11e0bf066" xml:space="preserve">
     <value>Investigation Goal</value>
+  </data>
+  <data name="s2ad8d98458f243b51ee65794" xml:space="preserve">
+    <value>Investigation Options</value>
   </data>
   <data name="se45e7e708ba2b88c166fba24" xml:space="preserve">
     <value>Investigation Scope</value>
@@ -3780,6 +3816,9 @@
   <data name="s7e7a85743f6fd318eaf55eac" xml:space="preserve">
     <value>Measure Folder</value>
   </data>
+  <data name="se2ac7b96c3f62168d1ec6d09" xml:space="preserve">
+    <value>Measure This Folder Again</value>
+  </data>
   <data name="sb9f7894e61b3a9472162036a" xml:space="preserve">
     <value>Measure the whole workspace</value>
   </data>
@@ -4070,6 +4109,9 @@
   </data>
   <data name="s790e6572f0666b8890117a9f" xml:space="preserve">
     <value>No cleanup history yet.</value>
+  </data>
+  <data name="s5b6406c70de1bd76a308ed41" xml:space="preserve">
+    <value>No cleanup rules to review for this folder.</value>
   </data>
   <data name="s30a081a43d42a7efe4d9849b" xml:space="preserve">
     <value>No compatible installer is available for this installation scope.</value>
@@ -5358,6 +5400,9 @@
   <data name="seea2121667d215548b458846" xml:space="preserve">
     <value>Refresh Versions</value>
   </data>
+  <data name="sfe71727dbe7fabff695a4a72" xml:space="preserve">
+    <value>Refresh the scan before reviewing cleanup.</value>
+  </data>
   <data name="s3ba982748cfdb0a88e1c39d3" xml:space="preserve">
     <value>Refresh to update extension totals after cleanup.</value>
   </data>
@@ -6438,6 +6483,9 @@
   <data name="s30204c7ee74c450d243517be" xml:space="preserve">
     <value>Sends relative folder names, sizes and your answers to the selected service. File contents and absolute home paths are excluded. Results are saved locally.</value>
   </data>
+  <data name="s51eecfc1f57b6bea8f3bfd73" xml:space="preserve">
+    <value>Sends relative names, sizes and your answers. File contents stay on this Mac.</value>
+  </data>
   <data name="s7e95cec31ec75459ae2c9088" xml:space="preserve">
     <value>Sequel Ace caches</value>
   </data>
@@ -6750,6 +6798,9 @@
   <data name="s4e697c9e7017cb346b5e2490" xml:space="preserve">
     <value>Some browser profiles could not be scanned. Accessible sources are shown below.</value>
   </data>
+  <data name="sc557115555539e159969cc7d" xml:space="preserve">
+    <value>Some cloud folder contents are online only.</value>
+  </data>
   <data name="s362b097405e84cadda000d91" xml:space="preserve">
     <value>Some developer tool locations could not be read.</value>
   </data>
@@ -6758,6 +6809,9 @@
   </data>
   <data name="sef0605936c6e72d11e4418e3" xml:space="preserve">
     <value>Some files could not be permanently removed. Other eligible files were processed.</value>
+  </data>
+  <data name="s4b5ebea9a07b91d5843da78e" xml:space="preserve">
+    <value>Some folders need disk access.</value>
   </data>
   <data name="s2ef7b97ed235a8b692887fe1" xml:space="preserve">
     <value>Some history records or locations could not be verified.</value>
@@ -6824,6 +6878,9 @@
   </data>
   <data name="s0c2fec96d5cd6b04f183db30" xml:space="preserve">
     <value>Some startup sources could not be read. The list may be incomplete.</value>
+  </data>
+  <data name="see272672ecc51bbfea16c3a1" xml:space="preserve">
+    <value>Some storage could not be measured.</value>
   </data>
   <data name="s1db0e085227b6f3c7762dc5e" xml:space="preserve">
     <value>Some tools could not be checked. Open the owning tool, then check again.</value>
@@ -7543,7 +7600,7 @@
     <value>The output file already exists. Choose another filename; existing files were preserved.</value>
   </data>
   <data name="s7b8e01467118d54894fccfc2" xml:space="preserve">
-    <value>The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder.</value>
+    <value>The overview reached its 8-directory limit.</value>
   </data>
   <data name="s7d2bb8cce2856634e75b81a2" xml:space="preserve">
     <value>The owner or leftover scope changed. Scan again.</value>
@@ -7799,6 +7856,9 @@
   </data>
   <data name="s4d1425b3d09b13997313b8a0" xml:space="preserve">
     <value>This cannot be undone through Shou. Each source commits separately; a failure may leave a partial result. Cloud-synced copies and other browser data remain outside this scope.</value>
+  </data>
+  <data name="se83ec4e9ed8638cde3537c74" xml:space="preserve">
+    <value>This category is unavailable.</value>
   </data>
   <data name="s195fe9a360a95fc2b6ba92b7" xml:space="preserve">
     <value>This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running.</value>

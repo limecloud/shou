@@ -232,13 +232,14 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
         if Array(CommandLine.arguments.dropFirst()) == ["--docker-storage-only"] {
             do {
                 try await dockerCleanupRequestIncludesBoundedReviewEvidence()
+                try await dockerStorageKeepsVerifiedObjectsWhenSizeServicesTimeOut()
                 try await dockerStorageSeparatesExactObjectsVolumeConsentAndReclamation()
                 try await dockerStorageRejectsBackendChangesAndNeverReplaysUnknownRequests()
                 try await dockerStorageReclamationIsIndependentAndUnsupportedBackendsStayClosed()
                 try await dockerStorageDiskIdentityChangesAndUncertainTrimRemainRecorded()
                 try await dockerStorageExpiresBeforeDispatchWithoutInterruptingAnAuthorizedBatch()
                 try nativeDockerRemovalCommandsKeepExactIdentitiesAndProtectVmDirectories()
-                print("7/7 Docker cleanup prompt, exact selection, volume consent, backend/disk identity, confirmation lifetime, unknown outcomes, fixed commands and generated reclamation checks passed.")
+                print("8/8 Docker cleanup checks passed, including cleanup of verified objects during partial inventory.")
             } catch { print("FAIL Docker storage: \(error)"); Foundation.exit(1) }
             return
         }
@@ -248,6 +249,9 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
                 let context=try require(contexts.first(where: \.current) ?? contexts.first)
                 let inventory=try platform.observe(context: context.name)
                 print("Read-only Docker probe: \(inventory.objects.count) objects, \(inventory.objects.filter { $0.blockingReason == nil }.count) selectable; no mutation dispatched.")
+                if let unavailable=inventory.unavailableKinds {
+                    print("Unavailable categories: " + unavailable.map(\.rawValue).joined(separator: ", "))
+                }
                 if let disk=inventory.reclamation {
                     print("Verified Colima VZ disk: logical=\(disk.logicalBytes), allocated=\(disk.allocatedBytes), guest_available=\(disk.guestAvailableBytes). TRIM was dry-run only.")
                 } else { print("Reclamation unavailable: \(inventory.reclamationIssue ?? "unknown")") }
@@ -391,10 +395,12 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
             do {
                 try storageBulkMetadataPreservesExactStatEvidence()
                 try storageCatalogParentIDsPreserveNestedNamesAndTotals()
+                try storageAllocationCountsOpaqueCloudMetadataWithoutMakingItRemovable()
+                try storageDirectoryRefreshesEvidenceBeforeReadingChildren()
                 try storageCatalogDirectoryCursorPreservesIDsDuringInserts()
                 try storageParallelDirectoryBenchmark()
                 try await storageDirectoryWorkersObserveParentTaskCancellation()
-                print("5/5 bulk storage metadata, catalog parent-ID and directory-cursor equivalence, directory benchmark and worker cancellation tests passed; generated fixtures only.")
+                print("7/7 storage metadata, cloud allocation, changed directories, catalog traversal, directory benchmark and worker cancellation checks passed.")
             } catch { print("FAIL storage performance: \(error)"); Foundation.exit(1) }
             return
         }
@@ -685,6 +691,8 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
             ("CLI installation preserves arguments and conflicting entries", { try cliInstallationIsRepeatableAndPreservesConflicts() }),
             ("CLI installation preserves symbolic links", { try cliInstallationPreservesSymbolicLinks() }),
             ("Bulk metadata preserves exact stat evidence", { try storageBulkMetadataPreservesExactStatEvidence() }),
+            ("Cloud metadata counts only local allocation and stays protected", { try storageAllocationCountsOpaqueCloudMetadataWithoutMakingItRemovable() }),
+            ("A queued directory change is measured with fresh evidence", { try storageDirectoryRefreshesEvidenceBeforeReadingChildren() }),
             ("Catalog parent IDs preserve nested names and totals", { try storageCatalogParentIDsPreserveNestedNamesAndTotals() }),
             ("Catalog directory cursor preserves IDs while descendants are inserted", { try storageCatalogDirectoryCursorPreservesIDsDuringInserts() }),
             ("Directory workers observe parent task cancellation", { try await storageDirectoryWorkersObserveParentTaskCancellation() }),
@@ -886,6 +894,7 @@ func expectThrows<T>(_ body: () async throws -> T, file: StaticString = #filePat
             ("Derived record retention preserves active plans and recovery", { try await recordRetentionProtectsActivePlansAndRecoveryWithZeroQuota() }),
             ("SQLite compaction preserves records and blocks unsupported databases", { try await sqliteStorageCompactsOnlyVerifiedDatabases() }),
             ("Docker cleanup request carries bounded review evidence and verified TRIM metrics", { try await dockerCleanupRequestIncludesBoundedReviewEvidence() }),
+            ("Docker partial inventory retains independently verified cleanup objects", { try await dockerStorageKeepsVerifiedObjectsWhenSizeServicesTimeOut() }),
             ("Docker exact objects and volume consent remain separate from reclamation", { try await dockerStorageSeparatesExactObjectsVolumeConsentAndReclamation() }),
             ("Docker backend changes and unknown operations prevent replay", { try await dockerStorageRejectsBackendChangesAndNeverReplaysUnknownRequests() }),
             ("Docker disk reclamation works independently with closed backend gates", { try await dockerStorageReclamationIsIndependentAndUnsupportedBackendsStayClosed() }),

@@ -12,6 +12,7 @@ private struct StorageMeasuredEntry {
     let name: String
     let entry: FileEntry
     let complete: Bool?
+    let countsOpaqueAllocation: Bool
 }
 
 #if canImport(Darwin)
@@ -77,7 +78,8 @@ private final class StorageParallelState: @unchecked Sendable {
         lock.lock()
         do {
             for entry in entries {
-                rows.append(try catalog.append(entry.entry, name: entry.name, parentID: parentID, complete: entry.complete))
+                rows.append(try catalog.append(entry.entry, name: entry.name, parentID: parentID, complete: entry.complete,
+                                               countsOpaqueAllocation: entry.countsOpaqueAllocation))
             }
             count += entries.count
             if let last=entries.last, Date().timeIntervalSince(lastReport) >= 0.25 {
@@ -195,11 +197,12 @@ extension NativeFileSystem {
                                         maxSeconds: TimeInterval = 3600) throws -> StorageMeasurement {
         let privacy=scanPrivacyPolicy
         try privacy.checkRoot(path)
-        let root=try SecurePaths.directory(path, cancelled: cancelled)
+        let root=try SecurePaths.directory(path, readFinalDirectory: false, cancelled: cancelled)
         defer { close(root) }
         var metadata=stat()
         guard fstat(root, &metadata) == 0 else { throw SecurePaths.failure("Inspect analysis root", path: path) }
         let identity=SecurePaths.entry(metadata, path: ".")
+        let rootIsDataless=metadata.st_flags & UInt32(SF_DATALESS) != 0
         let database=try StorageCatalog(url: catalog, create: true)
         let rootRow=try database.append(identity, name: ".", parentID: 0)
         let state=StorageParallelState(catalog: database, cancelled: cancelled, progress: progress, maxSeconds: maxSeconds)
@@ -234,7 +237,7 @@ extension NativeFileSystem {
             return descriptor
         }
 
-        @Sendable func finalize(_ entry: FileEntry, _ node: StorageNode, _ id: Int64,
+        @Sendable func finalize(_ entry: FileEntry, _ observedEntry: FileEntry, _ node: StorageNode, _ id: Int64,
                       _ locallyIncomplete: Bool, _ children: [StorageNode], _ result: StorageChildResults) throws -> StorageNode {
             var total=node
             let measured=result.snapshot()
@@ -250,7 +253,8 @@ extension NativeFileSystem {
             var changed=false
             if let descriptor=try? openDirectory(entry.path, expected: entry) {
                 var current=stat()
-                if fstat(descriptor, &current) != 0 || SecurePaths.entry(current, path: entry.path) != entry {
+                if fstat(descriptor, &current) != 0 || SecurePaths.entry(current, path: entry.path) != observedEntry ||
+                    current.st_flags & UInt32(SF_DATALESS) != 0 {
                     state.issue("changed_during_scan: " + entry.path)
                     changed=true
                 }
@@ -281,12 +285,27 @@ extension NativeFileSystem {
                 var limited=initial; limited.isComplete=false
                 try state.setTotals(limited, id: id); completion(limited); return
             }
+            var before=stat()
+            guard fstat(descriptor, &before) == 0 else { throw SecurePaths.failure("Inspect analysis directory", path: entry.path) }
+            if before.st_flags & UInt32(SF_DATALESS) != 0 {
+                state.issue("cloud_directory_unmeasured: " + entry.path)
+                try state.setTotals(initial, id: id); completion(initial); return
+            }
+            var observedEntry=SecurePaths.entry(before, path: entry.path)
             var total=initial
             var directories=[(String, FileEntry, StorageNode, Int64)]()
             do {
                 var seen=Set<String>()
                 var pending=[StorageMeasuredEntry]()
-                pending.reserveCapacity(128)
+                pending.reserveCapacity(129)
+                var streamed=false
+                var cloudDirectories=false
+                var unreadable=[String]()
+                func reportUnreadable() {
+                    if !unreadable.isEmpty { locallyIncomplete=true }
+                    for child in unreadable { state.issue("unreadable: " + child) }
+                    unreadable.removeAll(keepingCapacity: true)
+                }
                 func flush() throws {
                     guard !pending.isEmpty else { return }
                     try state.check()
@@ -317,9 +336,10 @@ extension NativeFileSystem {
                                 var directoryInfo=stat()
                                 if fstatat(descriptor, name, &directoryInfo, AT_SYMLINK_NOFOLLOW) == 0 {
                                     item=SecurePaths.entry(directoryInfo, path: child)
+                                    flags=directoryInfo.st_flags
                                 } else {
-                                    state.issue("unreadable: " + child)
-                                    locallyIncomplete=true
+                                    unreadable.append(child)
+                                    if unreadable.count > 128 { reportUnreadable() }
                                     continue
                                 }
                             }
@@ -327,8 +347,8 @@ extension NativeFileSystem {
                         else {
                             var info=stat()
                             guard fstatat(descriptor, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else {
-                                state.issue("unreadable: " + child)
-                                locallyIncomplete=true
+                                unreadable.append(child)
+                                if unreadable.count > 128 { reportUnreadable() }
                                 continue
                             }
                             item=SecurePaths.entry(info, path: child)
@@ -336,19 +356,52 @@ extension NativeFileSystem {
                         }
                         let foreign=item.device != identity.device
                         let cloud=flags & UInt32(SF_DATALESS) != 0
-                        if foreign || cloud {
+                        let cloudDirectory=cloud && item.kind == "directory"
+                        if foreign {
                             item.kind="special"; item.logicalBytes=0; item.allocatedBytes=0
-                            state.issue((foreign ? "cross_filesystem: " : "cloud_placeholder: ") + child)
+                            state.issue("cross_filesystem: " + child)
                             locallyIncomplete=true
+                        } else if cloud {
+                            item.kind="special"; item.logicalBytes=0
+                            cloudDirectories = cloudDirectories || cloudDirectory
                         }
-                        pending.append(StorageMeasuredEntry(name: name, entry: item, complete: (foreign || cloud) ? false : nil))
-                        if pending.count == 128 { try flush() }
+                        pending.append(StorageMeasuredEntry(name: name, entry: item, complete: (foreign || cloudDirectory) ? false : nil,
+                                                            countsOpaqueAllocation: cloud && !foreign))
+                        if pending.count > 128 {
+                            let last=pending.removeLast()
+                            try flush()
+                            pending.append(last)
+                            streamed=true
+                        }
                     }
-                    try flush()
                 }
-                let complete=try NativeDirectoryReader.enumerateBulk(descriptor, checkpoint: state.check, consume: consume)
-                if !complete {
-                    try consume(SecurePaths.names(descriptor).map { NativeDirectoryEntry(name: $0, entry: nil, flags: 0) })
+                func readChildren(_ directory: Int32) throws {
+                    if try !NativeDirectoryReader.enumerateBulk(directory, checkpoint: state.check, consume: consume) {
+                        try consume(SecurePaths.names(directory).map { NativeDirectoryEntry(name: $0, entry: nil, flags: 0) })
+                    }
+                }
+                try readChildren(descriptor)
+                var after=stat()
+                if !streamed, !locallyIncomplete, fstat(descriptor, &after) == 0,
+                   after.st_flags & UInt32(SF_DATALESS) == 0,
+                   SecurePaths.entry(after, path: entry.path) != observedEntry {
+                    try state.check()
+                    let retry=try openDirectory(entry.path, expected: entry)
+                    defer { close(retry) }
+                    if fstat(retry, &before) == 0, before.st_flags & UInt32(SF_DATALESS) == 0 {
+                        observedEntry=SecurePaths.entry(before, path: entry.path)
+                        seen.removeAll(keepingCapacity: true)
+                        pending.removeAll(keepingCapacity: true)
+                        unreadable.removeAll(keepingCapacity: true)
+                        cloudDirectories=false
+                        try readChildren(retry)
+                    }
+                }
+                try flush()
+                reportUnreadable()
+                if cloudDirectories {
+                    state.issue("cloud_directory_unmeasured: " + entry.path)
+                    locallyIncomplete=true
                 }
             } catch let error as ShouError where ["cancelled", "store_corrupt", "storage_full"].contains(error.code) {
                 throw error
@@ -361,7 +414,7 @@ extension NativeFileSystem {
             }
 
             guard !directories.isEmpty else {
-                let result=try finalize(entry, total, id, locallyIncomplete, [], StorageChildResults())
+                let result=try finalize(entry, observedEntry, total, id, locallyIncomplete, [], StorageChildResults())
                 completion(result); return
             }
             let childGroup=DispatchGroup(), childResults=StorageChildResults()
@@ -395,13 +448,13 @@ extension NativeFileSystem {
             // Notify only after children finish, then share the bounded reader scheduler.
             // Parents never occupy a slot while waiting. Unbounded finalizers otherwise create
             // dozens of GCD threads contending with readers for the single catalog writer.
-            let measuredTotal=total, incomplete=locallyIncomplete, children=directories.map { $0.2 }
+            let measuredTotal=total, incomplete=locallyIncomplete, children=directories.map { $0.2 }, observed=observedEntry
             work.enter()
             childGroup.notify(queue: queue) {
                 scheduler.submit {
                     defer { work.leave() }
                     do {
-                        let result=try finalize(entry, measuredTotal, id, incomplete, children, childResults)
+                        let result=try finalize(entry, observed, measuredTotal, id, incomplete, children, childResults)
                         completion(result)
                     } catch {
                         state.fail(error)
@@ -416,7 +469,14 @@ extension NativeFileSystem {
 
         enqueue {
             do {
-                try visit(root, identity, rootRow.node, rootRow.id, 0) { measured in rootResult.append(measured) }
+                if rootIsDataless {
+                    state.issue("cloud_directory_unmeasured: .")
+                    rootResult.append(rootRow.node)
+                } else {
+                    let descriptor=try openDirectory(".", expected: identity)
+                    defer { close(descriptor) }
+                    try visit(descriptor, identity, rootRow.node, rootRow.id, 0) { measured in rootResult.append(measured) }
+                }
             } catch { state.fail(error) }
         }
         work.wait()

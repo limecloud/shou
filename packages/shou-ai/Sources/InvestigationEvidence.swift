@@ -24,6 +24,32 @@ struct InvestigationCheckpoint: Codable, Sendable {
     var routing: InvestigationRouting?
     var decisions: [String: AIDecisionReview]?
     var runtime: String?
+    var initialRequest: String?
+
+    var result: AIInvestigation {
+        var result=state
+        guard state.goal != .space,
+              state.status == .limited || (state.status == .complete && state.advice.isEmpty) ||
+                (state.status == .failed && routing?.escalated == true) else { return result }
+        let pending=Set(routing?.queue ?? [])
+        let reviews=state.decisionReviews ?? []
+        let retained=reviews.filter { ["personal", "retain"].contains($0.verdict) }
+            .compactMap { try? AIEvidencePolicy.resolve($0.path, scope: state.scope) }
+        let proposed=Set(state.advice.map(\.path))
+        let folders=state.evidence.filter { item in
+            item.path != state.scope && item.allocatedBytes > 0 && observedDirectories.contains(item.path)
+                && !proposed.contains(item.path)
+                && !retained.contains(where: { $0 == "." || item.path == $0 || item.path.hasPrefix($0 + "/") })
+        }.sorted { lhs, rhs in
+            let leftPending=pending.contains(AIEvidencePolicy.relative(lhs.path, scope: state.scope))
+            let rightPending=pending.contains(AIEvidencePolicy.relative(rhs.path, scope: state.scope))
+            if leftPending != rightPending { return leftPending }
+            if lhs.allocatedBytes != rhs.allocatedBytes { return lhs.allocatedBytes > rhs.allocatedBytes }
+            return lhs.path < rhs.path
+        }
+        if !folders.isEmpty { result.followUpFolders=Array(folders.prefix(5)) }
+        return result
+    }
 }
 
 /// Only published index metadata enters model evidence. No arbitrary file reads.
@@ -97,6 +123,9 @@ actor InvestigationEvidence {
     }
     func escalate(_ reason: String) async throws {
         try checkBudget()
+        if let notes=checkpoint.routing?.notes, !notes.isEmpty {
+            checkpoint.state.summary=String(notes.joined(separator: "\n").prefix(12_000))
+        }
         checkpoint.state.escalationReasons=(checkpoint.state.escalationReasons ?? []) + [reason]
         checkpoint.state.activity="Understanding unfamiliar conditions with the main model…"
         checkpoint.routing?.escalated=true
@@ -109,7 +138,7 @@ actor InvestigationEvidence {
         if let cached=checkpoint.decisions?[fingerprint] { return cached }
         let provider=checkpoint.state.connection.decision?.providerID ?? "decision"
         guard checkpoint.state.steps < AIEvidencePolicy.maximumSteps else { throw AIEvidencePolicy.budgetExceeded(.steps) }
-        guard (checkpoint.state.serviceUsage?.first(where: { $0.service == provider })?.requests ?? 0) < 8 else { throw AIEvidencePolicy.budgetExceeded(.decisions) }
+        guard (checkpoint.state.serviceUsage?.first(where: { $0.service == provider })?.requests ?? 0) < AIEvidencePolicy.maximumDecisionRequests else { throw AIEvidencePolicy.budgetExceeded(.decisions) }
         checkpoint.state.activity="Reviewing evidence with the decision provider…"
         try await publish()
         let key=try credential(decision: true)
@@ -218,14 +247,15 @@ actor InvestigationEvidence {
         checkpoint.messages=messages; checkpoint.pendingCalls=pending
         checkpoint.questionCount += questions.count
         checkpoint.state.toolCalls += questions.count
-        checkpoint.state.questions=questions; checkpoint.state.summary=String(summary.prefix(12_000))
+        checkpoint.state.questions=questions
+        if !summary.isEmpty { checkpoint.state.summary=String(summary.prefix(12_000)) }
         checkpoint.state.status = limited ? .limited : questions.isEmpty ? .complete : .waiting
         if limited {
             checkpoint.state.limitReason = checkpoint.state.tokens >= AIEvidencePolicy.maximumTokens ? .tokens : checkpoint.state.steps >= AIEvidencePolicy.maximumSteps ? .steps : .directories
             checkpoint.state.issue=checkpoint.state.limitReason?.message
         }
         checkpoint.state.activity = limited ? "Investigation limit reached" : questions.isEmpty ? "Investigation finished" : "Waiting for your answer"
-        try await publish(); return checkpoint.state
+        try await publish(); return checkpoint.result
     }
     func fail(_ error: any Error) async -> AIInvestigation {
         let cancelled=Task.isCancelled || error is CancellationError || (error as? ShouError)?.code == "ai_disabled"
@@ -240,6 +270,6 @@ actor InvestigationEvidence {
         }
         checkpoint.state.activity=cancelled ? "Investigation cancelled." : limited ? "Investigation limit reached" : "Investigation failed"
         try? await publish()
-        return checkpoint.state
+        return checkpoint.result
     }
 }

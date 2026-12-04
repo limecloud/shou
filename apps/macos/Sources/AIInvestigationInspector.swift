@@ -6,117 +6,112 @@ struct AIInvestigationInspector: View {
     var model: AppModel
     @Bindable var session: AIWorkspaceSession
     @State private var editing: AIConnection?
-    @State private var historySelection: String?
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Label(model.t("AI Investigation"), systemImage: "sparkles").font(ShouType.body.weight(.semibold))
+            HStack(spacing: 12) {
+                Text(model.t("AI Investigation")).font(ShouType.body.weight(.semibold))
                 Spacer()
                 Button { session.loadHistory(app: model) } label: { Image(systemName: "clock.arrow.circlepath") }
                     .buttonStyle(.plain).help(model.t("Saved Investigations"))
                     .accessibilityLabel(model.t("Saved Investigations"))
-                    .disabled(session.running || session.investigation?.status == .waiting)
+                    .disabled(session.running || session.preparingFollowUp || session.investigation?.status == .waiting)
                 Button { session.showingInspector=false } label: { Image(systemName: "xmark") }
                     .buttonStyle(.plain).help(model.t("Close Inspector")).accessibilityLabel(model.t("Close Inspector"))
-            }.padding(16)
-            Divider()
+            }.font(ShouType.body).padding(.horizontal, 16).frame(height: 48)
+            ShouDivider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(model.t("Investigation Folder")).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
-                        Label(session.folder, systemImage: "folder").font(ShouType.body.weight(.medium))
-                            .lineLimit(3).truncationMode(.middle).textSelection(.enabled)
-                    }
+                VStack(alignment: .leading, spacing: 16) {
+                    Label(session.folder, systemImage: "folder").font(ShouType.body.weight(.medium))
+                        .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
+                        .help(session.folder)
                     if session.stale(app: model) {
-                        Label(model.t("This snapshot changed. Start a new investigation from the current folder."), systemImage: "arrow.clockwise.circle")
+                        Label(model.t("Refresh the scan before reviewing cleanup."), systemImage: "arrow.clockwise.circle")
                             .font(ShouType.body).foregroundStyle(ShouPalette.warning)
                     }
                     if !session.enabled {
-                        Label(model.t("AI is off. Local scanning and cleanup remain available."), systemImage: "pause.circle").font(ShouType.body)
                         Toggle(model.t("Enable AI Investigation"), isOn: $session.enabled).toggleStyle(.switch)
                             .accessibilityIdentifier("ai.inspector.enable")
                     }
                     if let state=session.investigation { investigation(state) }
                     else { setup }
                     if let issue=session.issue { Text(model.diagnostic(issue)).font(ShouType.caption).foregroundStyle(ShouPalette.danger).textSelection(.enabled) }
-                }.padding(16)
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(16)
             }
-            Divider()
-            HStack {
-                if session.running || session.investigation?.status == .waiting {
-                    Button(model.t(session.stopping ? "Stopping investigation…" : "Stop Investigation")) { session.stop() }.disabled(session.stopping).accessibilityIdentifier("ai.investigation.stop")
+            if session.running || session.investigation != nil || session.stale(app: model) {
+                ShouDivider()
+                HStack {
                     Spacer()
-                } else if session.investigation != nil || session.stale(app: model) {
-                    Button(model.t("New Investigation")) { session.requestLaunch(app: model, path: session.folder) }
-                        .disabled(model.busy || model.space.scanning)
-                    Spacer()
-                } else { Label(model.t("Nothing is deleted automatically"), systemImage: "hand.raised").font(ShouType.caption).foregroundStyle(ShouPalette.secondary) }
-            }.padding(14)
-        }.background(.background)
+                    if session.running || session.investigation?.status == .waiting {
+                        Button(model.t(session.stopping ? "Stopping investigation…" : "Stop Investigation")) { session.stop() }
+                            .disabled(session.stopping).accessibilityIdentifier("ai.investigation.stop")
+                    } else {
+                        Button(model.t("New Investigation")) { session.requestLaunch(app: model, path: session.folder) }
+                            .disabled(model.busy || model.space.scanning || session.preparingFollowUp)
+                    }
+                }.padding(.horizontal, 16).frame(height: 44)
+            }
+        }.foregroundStyle(ShouPalette.text).tint(ShouPalette.accent).background(ShouPalette.surface)
             .accessibilityIdentifier("ai.investigation.inspector")
             .sheet(item: $editing) { AIConnectionEditor(model: model, connection: $0, didSave: { session.loadConnections() }) }
-            .sheet(item: $session.review) { PersonalRuleReviewView(model: model, record: $0) }
+            .sheet(item: $session.review) { PersonalRuleReviewView(model: model, record: $0, fromInvestigation: true) }
             .sheet(isPresented: $session.showingHistory) { history }
     }
     private var history: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(model.t("Saved Investigations")).font(ShouType.title.bold())
-            Text(model.t("Opening a saved investigation makes no network request. Continuing uses its original connection and expires after 24 hours."))
-                .font(ShouType.body).foregroundStyle(ShouPalette.secondary)
             if session.loadingHistory { ProgressView() }
-            List(selection: $historySelection) {
-                ForEach(session.savedInvestigations) { state in
+            List(session.savedInvestigations) { state in
+                Button { session.restore(state, app: model) } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(state.scope).font(ShouType.body.weight(.semibold))
                         Text(state.connection.name + ", " + model.t(statusTitle(state.status))).font(ShouType.caption)
                         Text(state.createdAt, style: .date).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                        .tag(state.id)
-                }
+                        .contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityIdentifier("ai.history.open." + state.id)
             }.disabled(session.loadingHistory)
             if let issue=session.issue { Text(model.diagnostic(issue)).font(ShouType.caption).foregroundStyle(ShouPalette.danger).textSelection(.enabled) }
             HStack {
                 Spacer()
                 Button(model.t("Done")) { session.showingHistory=false }.keyboardShortcut(.cancelAction)
-                Button(model.t("Open Investigation")) {
-                    guard let state=session.savedInvestigations.first(where: { $0.id == historySelection }) else { return }
-                    session.restore(state, app: model)
-                }.keyboardShortcut(.defaultAction)
-                    .disabled(session.loadingHistory || !session.savedInvestigations.contains(where: { $0.id == historySelection }))
             }
-        }.padding(24).frame(minWidth: 480, minHeight: 360).onAppear { historySelection=nil }
+        }.padding(24).frame(minWidth: 480, minHeight: 360)
     }
     private var setup: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(model.t("Understand large folders and turn useful findings into reusable rules.")).font(ShouType.body)
-            Picker(model.t("Investigation Goal"), selection: $session.goal) {
-                Text(model.t("Understand this folder")).tag(AIInvestigationGoal.investigate)
-                Text(model.t("Show largest entries locally")).tag(AIInvestigationGoal.space)
-                Text(model.t("Create reusable rules")).tag(AIInvestigationGoal.rules)
-            }
             if !session.connections.contains(where: \.usesMainModel) {
-                ContentUnavailableView {
-                    Label(model.t("Connect a Model"), systemImage: "network")
-                } description: {
-                    Text(model.t("Add a main model in Settings before starting AI. The optional decision service assists the main model."))
-                } actions: {
-                    Button(model.t("Add Connection…")) { editing=AIConnection(decision: DecisionConnection()) }
-                }.frame(maxWidth: .infinity)
+                Button(model.t("Add Connection…")) { editing=AIConnection(decision: DecisionConnection()) }
+                    .buttonStyle(.borderedProminent)
             } else {
                 Picker(model.t("AI Configuration"), selection: $session.connectionId) {
-                    ForEach(session.connections.filter(\.usesMainModel)) { Text($0.name + ", " + $0.serviceSummary).tag($0.id) }
+                    ForEach(session.connections.filter(\.usesMainModel)) { Text($0.name).tag($0.id) }
                 }.pickerStyle(.menu)
                 if let connection=session.connections.first(where: { $0.id == session.connectionId }) {
-                    AIConnectionSummary(model: model, connection: connection)
-                    Button(model.t("Edit Connection…")) { editing=connection }.buttonStyle(.link)
+                    let endpoints=[connection.baseURL, connection.decisionEnabled ? connection.decision?.baseURL : nil].compactMap { $0 }
+                    Text(Set(endpoints.compactMap { URL(string: $0)?.host }).sorted().joined(separator: ", "))
+                        .font(ShouType.caption).foregroundStyle(ShouPalette.secondary).textSelection(.enabled)
                 }
-                TextField(model.t("What should be kept? (optional)"), text: $session.request, axis: .vertical)
-                    .lineLimit(3...6).textFieldStyle(.roundedBorder).accessibilityIdentifier("ai.investigation.request")
-                Label(model.t("Sends relative folder names, sizes and your answers to the selected service. File contents and absolute home paths are excluded. Results are saved locally."), systemImage: "arrow.up.doc")
-                    .font(ShouType.caption).foregroundStyle(ShouPalette.secondary).fixedSize(horizontal: false, vertical: true)
+                DisclosureGroup(model.t("Investigation Options")) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Picker(model.t("Investigation Goal"), selection: $session.goal) {
+                            Text(model.t("Find Cleanup Candidates")).tag(AIInvestigationGoal.investigate)
+                            Text(model.t("Show largest entries locally")).tag(AIInvestigationGoal.space)
+                            Text(model.t("Create reusable rules")).tag(AIInvestigationGoal.rules)
+                        }
+                        TextField(model.t("What should be kept? (optional)"), text: $session.request, axis: .vertical)
+                            .lineLimit(2...4).textFieldStyle(.roundedBorder).accessibilityIdentifier("ai.investigation.request")
+                        if let connection=session.connections.first(where: { $0.id == session.connectionId }) {
+                            Button(model.t("Edit Connection…")) { editing=connection }.buttonStyle(.link)
+                        }
+                    }.padding(.top, 8)
+                }
+                if session.goal != .space {
+                    Text(model.t("Sends relative names, sizes and your answers. File contents stay on this Mac."))
+                        .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+                }
                 Button { session.start(app: model) } label: {
-                    Text(model.t("Start Investigation")).frame(maxWidth: .infinity)
-                }.buttonStyle(.borderedProminent).controlSize(.large)
+                    Text(model.t(session.goal == .space ? "Start Investigation" : "Find Cleanup Candidates")).frame(maxWidth: .infinity)
+                }.buttonStyle(.borderedProminent).controlSize(.regular)
                     .disabled(!session.enabled || session.stale(app: model) || session.request.count > 2000 || model.busy)
                     .accessibilityIdentifier("ai.investigation.start")
                 if session.request.count > 2000 { Text(model.t("Keep investigation instructions within 2000 characters.")).font(ShouType.caption).foregroundStyle(ShouPalette.warning) }
@@ -125,25 +120,65 @@ struct AIInvestigationInspector: View {
     }
     @ViewBuilder private func investigation(_ state: AIInvestigation) -> some View {
         progressHeader(state)
-        if !state.summary.isEmpty { Text(state.summary).font(ShouType.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
-        if !state.evidence.isEmpty { evidenceDisclosure(state) }
-        if let reviews=state.decisionReviews, !reviews.isEmpty { decisionDisclosure(reviews) }
         if let issue=state.issue { Text(model.diagnostic(issue)).font(ShouType.body).foregroundStyle(ShouPalette.warning) }
         if state.status == .waiting && !session.running { questionForm(state) }
-        if !state.advice.isEmpty { suggestions(state) }
-        else if !session.running && state.status != .waiting {
-            Label(model.t("No rule suggestions. Retained content and missing evidence are valid results; review the findings or start a smaller investigation."), systemImage: "info.circle")
+        if !session.running && state.status != .waiting && !state.advice.isEmpty { suggestions(state) }
+        if let folders=state.followUpFolders, !session.running, !folders.isEmpty { followUpFolders(folders, state: state) }
+        else if state.goal != .space && state.status == .complete && state.advice.isEmpty && !session.running {
+            Label(model.t("No cleanup rules to review for this folder."), systemImage: "info.circle")
                 .font(ShouType.body).foregroundStyle(ShouPalette.secondary)
         }
-        if let usage=state.serviceUsage {
-            DisclosureGroup(model.t("Service Usage")) {
-                ForEach(usage) { value in
-                    Text(value.service + ": " + String(format: model.t("%lld requests, %lld reported tokens"), value.requests, value.reportedTokens)).font(ShouType.caption.monospacedDigit())
-                }
-                Text(model.t("Cost unavailable without your provider's actual rates.")).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
-                ForEach(state.escalationReasons ?? [], id: \.self) { Text($0).font(ShouType.caption) }
-            }
+        if !session.running {
+            DisclosureGroup(model.t("Investigation Details")) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !state.summary.isEmpty { Text(state.summary).font(ShouType.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+                    if !state.evidence.isEmpty { evidenceDisclosure(state) }
+                    if let reviews=state.decisionReviews, !reviews.isEmpty { decisionDisclosure(reviews) }
+                    if let usage=state.serviceUsage {
+                        DisclosureGroup(model.t("Service Usage")) {
+                            ForEach(usage) { value in
+                                Text(value.service + ": " + String(format: model.t("%lld requests, %lld reported tokens"), value.requests, value.reportedTokens)).font(ShouType.caption.monospacedDigit())
+                            }
+                            ForEach(state.escalationReasons ?? [], id: \.self) { Text($0).font(ShouType.caption) }
+                        }
+                    }
+                    Text(state.connection.name + ", " + state.connection.serviceSummary).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+                    Text(String(format: model.t("%lld steps, %lld evidence rows"), state.steps, state.evidenceRows))
+                        .font(ShouType.caption.monospacedDigit()).foregroundStyle(ShouPalette.secondary)
+                }.padding(.top, 8)
+            }.font(ShouType.body)
         }
+    }
+    private func statusColor(_ status: AIInvestigationStatus) -> Color {
+        if session.running { return ShouPalette.text }
+        switch status {
+        case .limited, .failed: return ShouPalette.warning
+        case .complete: return ShouPalette.success
+        default: return ShouPalette.secondary
+        }
+    }
+    private func followUpFolders(_ folders: [AIObservedEvidence], state: AIInvestigation) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(model.t("Folders to Investigate Next")).font(ShouType.body.weight(.semibold))
+            ForEach(folders) { folder in
+                let path=AIEvidencePolicy.relative(folder.path, scope: state.scope)
+                let size=(folder.complete ? "" : "≥ ") + model.bytes(folder.allocatedBytes)
+                Button { session.prepareFollowUp(folder, app: model) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "folder").foregroundStyle(ShouPalette.secondary)
+                        Text(path).lineLimit(2).truncationMode(.middle)
+                        Spacer(minLength: 4)
+                        Text(size).font(ShouType.caption.monospacedDigit()).fixedSize()
+                        Image(systemName: "chevron.right").foregroundStyle(ShouPalette.secondary)
+                    }.padding(.vertical, 6).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }
+                .font(ShouType.body).buttonStyle(.plain).help(path)
+                .accessibilityLabel(model.t("Investigate This Folder") + ", " + path + ", " + size)
+                .accessibilityIdentifier("ai.investigation.follow-up")
+            }
+            if session.preparingFollowUp { ProgressView().controlSize(.small) }
+        }
+        .disabled(model.busy || model.space.scanning || session.preparingFollowUp || session.importing)
     }
     private func decisionDisclosure(_ reviews: [AIDecisionReview]) -> some View {
         DisclosureGroup(model.t("Structured Decisions")) {
@@ -172,17 +207,12 @@ struct AIInvestigationInspector: View {
         }
     }
     private func progressHeader(_ state: AIInvestigation) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                if session.running { ProgressView().controlSize(.small) }
-                else { Image(systemName: state.status == .waiting ? "questionmark.bubble" : state.status == .complete ? "checkmark.circle" : "pause.circle") }
-                Text(model.t(session.stopping ? "Stopping investigation…" : session.running ? state.activity : statusTitle(state.status)))
-                    .font(ShouType.body.weight(.medium))
-            }.accessibilityElement(children: .combine)
-            Text(state.connection.name + ", " + state.connection.serviceSummary).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
-            Text(String(format: model.t("%lld steps, %lld evidence rows"), state.steps, state.evidenceRows))
-                .font(ShouType.caption.monospacedDigit()).foregroundStyle(ShouPalette.secondary)
-        }
+        HStack(spacing: 8) {
+            if session.running { ProgressView().controlSize(.small) }
+            else { Image(systemName: state.status == .waiting ? "questionmark.bubble" : state.status == .complete ? "checkmark.circle" : "pause.circle") }
+            Text(model.t(session.stopping ? "Stopping investigation…" : session.running ? state.activity : statusTitle(state.status)))
+                .font(ShouType.body.weight(.medium))
+        }.foregroundStyle(statusColor(state.status)).accessibilityElement(children: .combine)
     }
     private func statusTitle(_ status: AIInvestigationStatus) -> String {
         switch status {
@@ -237,30 +267,28 @@ struct AIInvestigationInspector: View {
             }
             TextField(model.t("Your answer"), text: Binding(get: { session.answers[question.id] ?? "" }, set: { session.answers[question.id]=$0 }), axis: .vertical)
                 .lineLimit(2...5).textFieldStyle(.roundedBorder)
-        }.padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+        }
     }
     @ViewBuilder private func suggestions(_ state: AIInvestigation) -> some View {
-        Divider()
-        Text(model.t("Rule Suggestions")).font(ShouType.body.weight(.semibold))
-        Text(model.t("Each suggestion is a separate choice. Preview imports a disabled draft; enabling and cleanup require review."))
-            .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
+        Text(model.t("Cleanup Candidates")).font(ShouType.body.weight(.semibold))
         ForEach(state.advice) { advice in adviceCard(advice, state: state) }
     }
     private func adviceCard(_ advice: AIAdvice, state: AIInvestigation) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(advice.rule.name).font(ShouType.body.weight(.semibold))
-            if let evidence=state.evidence.first(where: { $0.path == advice.path }) {
-                Text((evidence.complete ? "" : "≥ ") + model.bytes(evidence.allocatedBytes)).font(ShouType.body.weight(.semibold)).monospacedDigit()
+        VStack(alignment: .leading, spacing: 8) {
+            ShouDivider()
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                let path=AIEvidencePolicy.relative(advice.path, scope: state.scope)
+                Text(path == "." ? (advice.path as NSString).lastPathComponent : path)
+                    .font(ShouType.body.weight(.medium)).lineLimit(2).truncationMode(.middle).help(advice.path)
+                Spacer(minLength: 4)
+                if let evidence=state.evidence.first(where: { $0.path == advice.path }) {
+                    Text((evidence.complete ? "" : "≥ ") + model.bytes(evidence.allocatedBytes))
+                        .font(ShouType.caption.monospacedDigit()).foregroundStyle(ShouPalette.secondary).fixedSize()
+                }
             }
-            Text(advice.path).font(ShouType.caption.monospaced()).foregroundStyle(ShouPalette.secondary).textSelection(.enabled)
-            Text(advice.explanation).font(ShouType.body).textSelection(.enabled)
-            DisclosureGroup(model.t("Rebuild Requirements")) {
-                Text(advice.rule.risk.rebuildNote).font(ShouType.body).textSelection(.enabled)
-                ForEach(advice.rule.risk.limitations, id: \.self) { Text(model.t($0)).font(ShouType.caption).foregroundStyle(ShouPalette.secondary) }
-            }
-            Button(model.t("Preview This Rule…")) { session.preview(advice, app: model) }
-                .disabled(session.running || session.importing || session.stale(app: model) || model.busy)
+            Button(model.t("Review Cleanup…")) { session.preview(advice, app: model) }
+                .disabled(session.running || session.importing || session.preparingFollowUp || session.stale(app: model) || model.busy)
                 .accessibilityIdentifier("ai.advice.preview")
-        }.padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+        }
     }
 }

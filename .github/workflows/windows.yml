@@ -5,12 +5,21 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_commit:
+        description: Source SHA resolved by the release workflow
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+env:
+  SHOU_SOURCE_COMMIT: ${{ inputs.source_commit || github.sha }}
+
 concurrency:
-  group: native-windows-${{ github.ref }}
+  group: native-windows-${{ inputs.source_commit && github.run_id || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,6 +31,8 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHOU_SOURCE_COMMIT }}
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: apps/windows/global.json
@@ -58,6 +69,8 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHOU_SOURCE_COMMIT }}
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: apps/windows/global.json
@@ -156,6 +169,8 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHOU_SOURCE_COMMIT }}
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: apps/windows/global.json
@@ -215,7 +230,7 @@ jobs:
             $Destination = "$env:RUNNER_TEMP/ShouBuild/publish/$Kind"
             Expand-Archive -LiteralPath "$Archives/$Name" -DestinationPath $Destination
             $Build = Get-Content "$Destination/BUILD.json" -Raw | ConvertFrom-Json
-            if ($Build.source_commit -ne $env:GITHUB_SHA -or $Build.version -ne $Version -or $Build.runtime -ne 'win-arm64' -or $Build.kind -ne $Kind -or $Build.public_mutation_available -ne $false) { throw 'Archive source, version, runtime or gates differ.' }
+            if ($Build.source_commit -ne $env:SHOU_SOURCE_COMMIT -or $Build.version -ne $Version -or $Build.runtime -ne 'win-arm64' -or $Build.kind -ne $Kind -or $Build.public_mutation_available -ne $false) { throw 'Archive source, version, runtime or gates differ.' }
             foreach ($File in $Build.files.PSObject.Properties) {
               if ((Get-FileHash -LiteralPath (Join-Path $Destination $File.Name) -Algorithm SHA256).Hash -ine $File.Value) { throw 'Published file digest differs.' }
             }

@@ -99,6 +99,19 @@ enum InvestigationRouter {
             route.visited.insert(path); route.current=nil; route.category=nil; route.answer=nil
             route.queue=Array(route.queue.filter { !route.visited.contains($0) }.prefix(12))
             try await evidence.setRouting(route)
+            let state=await evidence.value().state
+            let provider=state.connection.decision?.providerID
+            let requests=state.serviceUsage?.first(where: { $0.service == provider })?.requests ?? 0
+            // Leave room for the decision provider to review drafts proposed by the main model.
+            if !route.queue.isEmpty, state.advice.isEmpty, state.connection.usesMainModel,
+               requests >= AIEvidencePolicy.maximumDecisionRequests - 2,
+               requests < AIEvidencePolicy.maximumDecisionRequests,
+               state.steps < AIEvidencePolicy.maximumSteps {
+                try await evidence.escalate(text(
+                    "The overview found unresolved folders. Use the remaining budget to investigate the most promising exact paths and propose a reviewable draft when evidence supports it.",
+                    "概览发现仍待核实的目录。用剩余额度优先调查具体路径，证据充分时提出可审阅的草稿。"))
+                return false
+            }
         }
         let limited = !route.queue.isEmpty
         let summary=route.notes.joined(separator: "\n") + "\n" + text("Suggestions are disabled drafts requiring preview. Retained or unknown content has no cleanup authorization.", "建议均为需要预览的禁用草稿。保留项和未知内容没有获得清理授权。")

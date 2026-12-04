@@ -2269,6 +2269,11 @@
     "resource_id": "sa606f2b38bcac5d1db875cd3",
     "text": "请选择目录或输入相对路径模式。"
   },
+  "Choose a folder shown in the investigation results.": {
+    "format": "请选择调查结果中列出的目录。",
+    "resource_id": "s6d6b3bef33f71b2e1ba578e3",
+    "text": "请选择调查结果中列出的目录。"
+  },
   "Choose a local folder without links.": {
     "format": "请选择不含链接的本地文件夹。",
     "resource_id": "s2f717d142d2bc7c9b827bd71",
@@ -2554,6 +2559,11 @@
     "resource_id": "s9f1b237b5dc314edb0dafba4",
     "text": "清理"
   },
+  "Cleanup Candidates": {
+    "format": "可审阅的清理项",
+    "resource_id": "s2dd32ccc32e7795c039a44b6",
+    "text": "可审阅的清理项"
+  },
   "Cleanup Category": {
     "format": "清理类别",
     "resource_id": "s1f753a955ed9febca85f2517",
@@ -2774,6 +2784,11 @@
     "resource_id": "s510a29956f6c7117ad80f3c3",
     "text": "请先关闭浏览器。清理会永久删除选定的数据库记录，不进入废纸篓，也无法通过历史恢复。所有来源默认不选。"
   },
+  "Cloud folders stay online. The scan measures local storage.": {
+    "format": "扫描只统计本机占用，云端目录无需下载。",
+    "resource_id": "s797d5f1d5e94e6e711b02c1f",
+    "text": "扫描只统计本机占用，云端目录无需下载。"
+  },
   "Cloud-only content was not downloaded.": {
     "format": "云端占位内容未下载、未计入统计。",
     "resource_id": "s90088b66a535022f7bfa1585",
@@ -2908,6 +2923,11 @@
     "format": "完整覆盖",
     "resource_id": "s143b270a32602d412babf272",
     "text": "完整覆盖"
+  },
+  "Complete This Scan": {
+    "format": "补全扫描",
+    "resource_id": "seca6eb1613a819f05954de68",
+    "text": "补全扫描"
   },
   "Completed": {
     "format": "已完成",
@@ -3189,10 +3209,20 @@
     "resource_id": "scbd6c77d55833c2da3972694",
     "text": "继续扫描此目录"
   },
+  "Continue to Cleanup": {
+    "format": "进入清理",
+    "resource_id": "s37b800e654f16f785efcb699",
+    "text": "进入清理"
+  },
   "Continue with Accessible Folders": {
     "format": "先使用可访问范围",
     "resource_id": "sd98727e06ab1bda874028e7f",
     "text": "先使用可访问范围"
+  },
+  "Continuing also saves this rule for future scans.": {
+    "format": "继续后，这条规则也会用于今后的扫描。",
+    "resource_id": "s1953d4224c690760e949d1b7",
+    "text": "继续后，这条规则也会用于今后的扫描。"
   },
   "Cookies": {
     "format": "Cookie",
@@ -3979,10 +4009,20 @@
     "resource_id": "sf0f09afa19d76623d92f7967",
     "text": "容器"
   },
+  "Docker could not verify": {
+    "format": "Docker 暂未核实以下项目",
+    "resource_id": "s35654b5c1aa9b284750a734d",
+    "text": "Docker 暂未核实以下项目"
+  },
   "Docker images": {
     "format": "镜像",
     "resource_id": "s46fb7f26123ea1d270096763",
     "text": "镜像"
+  },
+  "Docker is slow to respond. Check that the selected environment is running, then check again.": {
+    "format": "Docker 响应超时。请检查所选环境是否正在运行，然后重新检查。",
+    "resource_id": "s1281c901f48bbb9ba4fb71f5",
+    "text": "Docker 响应超时。请检查所选环境是否正在运行，然后重新检查。"
   },
   "Docker storage": {
     "format": "Docker 存储",
@@ -4494,6 +4534,11 @@
     "resource_id": "s0a0f2a034581c809141b62e9",
     "text": "Final Cut Pro 缓存"
   },
+  "Find Cleanup Candidates": {
+    "format": "查找可清理项",
+    "resource_id": "sef3d590938e256e5ce326faf",
+    "text": "查找可清理项"
+  },
   "Find Scan Locations": {
     "format": "查找扫描位置",
     "resource_id": "s325f60fbc7ed91c5413fee95",
@@ -4628,6 +4673,11 @@
     "format": "相对工作区的目录",
     "resource_id": "sacbd23e4e0768fb400106840",
     "text": "相对工作区的目录"
+  },
+  "Folders to Investigate Next": {
+    "format": "下一步调查这些目录",
+    "resource_id": "sca147a48c9e067b01e0e7b6c",
+    "text": "下一步调查这些目录"
   },
   "Follow System": {
     "format": "跟随系统",
@@ -5569,6 +5619,11 @@
     "resource_id": "s7fdbbeacf3b17e3ca47672d0",
     "text": "用 AI 看一看…"
   },
+  "Investigation Details": {
+    "format": "调查详情",
+    "resource_id": "s7b08efad6e7bd6835869c6f0",
+    "text": "调查详情"
+  },
   "Investigation Folder": {
     "format": "调查文件夹",
     "resource_id": "s241cf44fc26c8e73844551ae",
@@ -5578,6 +5633,11 @@
     "format": "调查目标",
     "resource_id": "s0b708ffc706ef9a11e0bf066",
     "text": "调查目标"
+  },
+  "Investigation Options": {
+    "format": "调查选项",
+    "resource_id": "s2ad8d98458f243b51ee65794",
+    "text": "调查选项"
   },
   "Investigation Scope": {
     "format": "调查范围",
@@ -6299,6 +6359,11 @@
     "resource_id": "s7e7a85743f6fd318eaf55eac",
     "text": "测量文件夹"
   },
+  "Measure This Folder Again": {
+    "format": "重新统计当前目录",
+    "resource_id": "se2ac7b96c3f62168d1ec6d09",
+    "text": "重新统计当前目录"
+  },
   "Measure the whole workspace": {
     "format": "统计整个工作区",
     "resource_id": "sb9f7894e61b3a9472162036a",
@@ -6783,6 +6848,11 @@
     "format": "暂无清理记录。",
     "resource_id": "s790e6572f0666b8890117a9f",
     "text": "暂无清理记录。"
+  },
+  "No cleanup rules to review for this folder.": {
+    "format": "此目录暂无可审阅的清理规则。",
+    "resource_id": "s5b6406c70de1bd76a308ed41",
+    "text": "此目录暂无可审阅的清理规则。"
   },
   "No compatible installer is available for this installation scope.": {
     "format": "没有适用于此安装范围的兼容安装程序。",
@@ -8929,6 +8999,11 @@
     "resource_id": "seea2121667d215548b458846",
     "text": "刷新版本"
   },
+  "Refresh the scan before reviewing cleanup.": {
+    "format": "请刷新扫描后再审阅清理。",
+    "resource_id": "sfe71727dbe7fabff695a4a72",
+    "text": "请刷新扫描后再审阅清理。"
+  },
   "Refresh to update extension totals after cleanup.": {
     "format": "清理后请刷新，以更新扩展名统计。",
     "resource_id": "s3ba982748cfdb0a88e1c39d3",
@@ -10729,6 +10804,11 @@
     "resource_id": "s30204c7ee74c450d243517be",
     "text": "向所选服务发送相对文件夹名称、大小和你的回答，不发送文件内容及个人目录的绝对路径。结果保存在本机。"
   },
+  "Sends relative names, sizes and your answers. File contents stay on this Mac.": {
+    "format": "发送相对名称、大小和你的回答。文件内容留在本机。",
+    "resource_id": "s51eecfc1f57b6bea8f3bfd73",
+    "text": "发送相对名称、大小和你的回答。文件内容留在本机。"
+  },
   "Sequel Ace caches": {
     "format": "Sequel Ace 缓存",
     "resource_id": "s7e95cec31ec75459ae2c9088",
@@ -11249,6 +11329,11 @@
     "resource_id": "s4e697c9e7017cb346b5e2490",
     "text": "部分浏览器配置无法扫描，以下显示可访问的来源。"
   },
+  "Some cloud folder contents are online only.": {
+    "format": "部分云端目录内容仅在线可用。",
+    "resource_id": "sc557115555539e159969cc7d",
+    "text": "部分云端目录内容仅在线可用。"
+  },
   "Some developer tool locations could not be read.": {
     "format": "部分工具位置无法读取。",
     "resource_id": "s362b097405e84cadda000d91",
@@ -11263,6 +11348,11 @@
     "format": "部分文件无法永久删除，其他可清理内容已继续处理。",
     "resource_id": "sef0605936c6e72d11e4418e3",
     "text": "部分文件无法永久删除，其他可清理内容已继续处理。"
+  },
+  "Some folders need disk access.": {
+    "format": "部分目录需要磁盘访问权限。",
+    "resource_id": "s4b5ebea9a07b91d5843da78e",
+    "text": "部分目录需要磁盘访问权限。"
   },
   "Some history records or locations could not be verified.": {
     "format": "部分历史记录或位置无法核验。",
@@ -11373,6 +11463,11 @@
     "format": "部分启动项来源无法读取，列表可能不完整。",
     "resource_id": "s0c2fec96d5cd6b04f183db30",
     "text": "部分启动项来源无法读取，列表可能不完整。"
+  },
+  "Some storage could not be measured.": {
+    "format": "部分空间暂未统计。",
+    "resource_id": "see272672ecc51bbfea16c3a1",
+    "text": "部分空间暂未统计。"
   },
   "Some tools could not be checked. Open the owning tool, then check again.": {
     "format": "部分工具未完成检查。请打开所属工具后重新检查。",
@@ -12570,9 +12665,9 @@
     "text": "目标文件已存在，请使用其他文件名；现有文件已保留。"
   },
   "The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder.": {
-    "format": "本次概览已分析 8 个目录。请审阅已有发现，再选择具体子目录继续调查。",
+    "format": "本次概览已达到 8 个目录的上限。",
     "resource_id": "s7b8e01467118d54894fccfc2",
-    "text": "本次概览已分析 8 个目录。请审阅已有发现，再选择具体子目录继续调查。"
+    "text": "本次概览已达到 8 个目录的上限。"
   },
   "The owner or leftover scope changed. Scan again.": {
     "format": "所属应用或残留范围已变化，请重新扫描。",
@@ -12998,6 +13093,11 @@
     "format": "此操作无法通过 Shou 撤销。各来源分别提交，失败时可能仅部分完成。云端同步副本及其他浏览器数据不在本次范围内。",
     "resource_id": "s4d1425b3d09b13997313b8a0",
     "text": "此操作无法通过 Shou 撤销。各来源分别提交，失败时可能仅部分完成。云端同步副本及其他浏览器数据不在本次范围内。"
+  },
+  "This category is unavailable.": {
+    "format": "此类别暂时无法核实。",
+    "resource_id": "se83ec4e9ed8638cde3537c74",
+    "text": "此类别暂时无法核实。"
   },
   "This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running.": {
     "format": "此操作仅更改任务开关，不会停止正在运行的实例；启动条件仍可能阻止任务运行。",

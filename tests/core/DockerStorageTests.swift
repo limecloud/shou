@@ -16,11 +16,17 @@ private final class DockerStorageFixture: DockerStorageOperating, @unchecked Sen
     var diskFingerprint="generated-disk-v1", allocated: Int64=16384
     var removed=[String](), reclaimed=0
     var failRemoval=false, failReclamation=false, diskSupported=true, referenceBeforeRemoval=false
+    var unavailableKinds=Set<DockerStorageKind>()
+    var inspections=[Set<DockerStorageKind>]()
     var onRemoval: (@Sendable () -> Void)?
     func contexts() throws -> [DockerStorageContext] { [.init(name: "generated-colima", endpoint: endpoint, current: true)] }
-    func observe(context: String) throws -> DockerStorageInventory {
-        .init(context: .init(name: context, endpoint: endpoint), daemonId: daemon, executableIdentity: executable, objects: objects,
-            reclamation: diskSupported ? .init(profile: "generated", fingerprint: diskFingerprint, logicalBytes: 1048576, allocatedBytes: allocated, guestAvailableBytes: 524288) : nil)
+    func observe(context: String, kinds: Set<DockerStorageKind>, includeDisk: Bool) throws -> DockerStorageInventory {
+        inspections.append(kinds)
+        let unavailable=DockerStorageKind.allCases.filter { kinds.contains($0) && unavailableKinds.contains($0) }
+        return .init(context: .init(name: context, endpoint: endpoint), daemonId: daemon, executableIdentity: executable,
+            objects: objects.filter { kinds.contains($0.kind) && !unavailableKinds.contains($0.kind) },
+            reclamation: includeDisk && diskSupported ? .init(profile: "generated", fingerprint: diskFingerprint, logicalBytes: 1048576, allocatedBytes: allocated, guestAvailableBytes: 524288) : nil,
+            unavailableKinds: unavailable.isEmpty ? nil : unavailable)
     }
     func remove(_ object: DockerStorageObject, inventory: DockerStorageInventory, cacheBefore: Date) throws {
         if referenceBeforeRemoval { throw ShouError("source_changed", "Generated volume acquired a reference.") }
@@ -38,6 +44,22 @@ private final class DockerStorageFixture: DockerStorageOperating, @unchecked Sen
         return .init(profile: "generated", fingerprint: diskFingerprint, logicalBytes: 1048576, allocatedBytes: allocated, guestAvailableBytes: 524288)
     }
     func availableBytes(inventory: DockerStorageInventory) -> Int64? { 1048576 - allocated }
+}
+
+func dockerStorageKeepsVerifiedObjectsWhenSizeServicesTimeOut() async throws {
+    let fixture=try Fixture(), platform=DockerStorageFixture()
+    let service=DockerStorageService(platform: platform, store: fixture.store)
+    platform.unavailableKinds=[.image, .buildCache]
+    let scan=try await service.scan(context: "generated-colima")
+    try expect(Set(scan.inventory.unavailableKinds ?? []) == [.image, .buildCache])
+    let container=try require(scan.inventory.objects.first { $0.kind == .container && $0.blockingReason == nil })
+    let volume=try require(scan.inventory.objects.first { $0.kind == .volume && $0.blockingReason == nil })
+    try expect(scan.inventory.objects.count == 4)
+    try expect(scan.cleanupRequest(selectedIDs: [container.id], locale: "en").contains("unverified_categories"))
+    let plan=try await service.createPlan(scan: scan, objectIds: [container.id, volume.id], reclaimDisk: false, volumeDataConsent: true)
+    let receipt=try await service.execute(plan)
+    try expect(receipt.state == "completed" && Set(platform.removed) == [container.id, volume.id])
+    try expect(platform.inspections.prefix(2).elementsEqual([Set(DockerStorageKind.allCases), [.container, .volume]]))
 }
 
 func dockerCleanupRequestIncludesBoundedReviewEvidence() async throws {

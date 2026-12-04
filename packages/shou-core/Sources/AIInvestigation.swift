@@ -77,7 +77,7 @@ public struct AIConnection: Codable, Sendable, Equatable, Identifiable {
     /// Describes the services used by this policy, independently of a user-chosen profile name.
     public var serviceSummary: String {
         if strategy == .decisionFirst, let decision {
-            return decision.providerName + (usesMainModel ? " + " + model : " · " + decision.model)
+            return decision.providerName + (usesMainModel ? " + " + model : ", " + decision.model)
         }
         return model
     }
@@ -277,6 +277,7 @@ public struct AIInvestigation: Codable, Sendable, Identifiable {
     public var serviceUsage: [AIServiceUsage]?
     public var escalationReasons: [String]?
     public var limitReason: AIInvestigationLimit?
+    public var followUpFolders: [AIObservedEvidence]?
     public init(id: String = Codec.id("investigation"), scanId: String, scope: String, connection: AIConnection) {
         self.id=id; self.scanId=scanId; self.scope=scope; self.connection=connection; createdAt=Date()
     }
@@ -295,6 +296,7 @@ public struct AIServiceUsage: Codable, Sendable, Identifiable {
 /// The model sees paths relative to the selected folder, never the home path.
 public enum AIEvidencePolicy {
     public static let maximumSteps=12
+    public static let maximumDecisionRequests=8
     public static let maximumToolCalls=32
     public static let maximumRows=300
     public static let maximumBytes=65_536

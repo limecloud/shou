@@ -48,15 +48,16 @@ enum FileManifestRecords {
             guard page.count == min(pageSize, count - index * pageSize),
                   page.id == prefix + "_p" + String(index) + "_" + page.digest.dropFirst(7).prefix(24),
                   let data=try store.read(collection, id: page.id), Digest.sha256(data) == page.digest else { throw corrupt() }
-            let values=try Codec.decode([FileEntry].self, from: data)
-            guard values.count == page.count else { throw corrupt() }
+            guard let values=try? Codec.decode([FileEntry].self, from: data),
+                  values.count == page.count else { throw corrupt() }
             for value in values {
                 guard value.path == "." || StorageRemovalPolicy.validRelative(value.path),
                       entries.last.map({ $0.path < value.path }) ?? true else { throw corrupt() }
                 entries.append(value)
             }
         }
-        guard entries.first?.path == "." else { throw corrupt() }
+        // Literal path order can place entries such as "-cache" before the root.
+        guard entries.contains(where: { $0.path == "." }) else { throw corrupt() }
         return entries
     }
 

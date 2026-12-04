@@ -67,7 +67,7 @@ enum StorageScanRecords {
             }
             scan.tree.entries.append(contentsOf: entries)
         }
-        guard scan.tree.entries.first?.path == ".", scan.tree.entries.first?.sameObject(as: scan.identity) == true else { throw invalidRecord() }
+        guard scan.tree.entries.first(where: { $0.path == "." })?.sameObject(as: scan.identity) == true else { throw invalidRecord() }
         return scan
     }
     private static func invalidRecord() -> ShouError { ShouError("store_corrupt", "Space analysis entry pages are missing or inconsistent.") }

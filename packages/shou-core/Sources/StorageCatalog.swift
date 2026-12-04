@@ -136,16 +136,18 @@ public final class StorageCatalog {
     }
     /// Traversal already knows the parent and basename. Reuse them instead of
     /// splitting every full path and resolving its parent through SQLite.
-    public func append(_ entry: FileEntry, name: String, parentID: Int64, complete: Bool? = nil) throws -> (id: Int64, node: StorageNode) {
+    public func append(_ entry: FileEntry, name: String, parentID: Int64, complete: Bool? = nil,
+                       countsOpaqueAllocation: Bool = false) throws -> (id: Int64, node: StorageNode) {
         guard writable, let insert else { throw failure() }
-        var charged=entry.kind != "symlink" && entry.kind != "special"
-        if charged && entry.kind == "file" && entry.links > 1, let hardLink {
+        let opaque=entry.kind == "special" && countsOpaqueAllocation
+        var charged=entry.kind != "symlink" && (entry.kind != "special" || opaque)
+        if charged && (entry.kind == "file" || opaque) && entry.links > 1, let hardLink {
             try bind(entry.objectIdentityKey, 1, to: hardLink)
             try finish(hardLink)
             charged=sqlite3_changes(database) == 1
         }
         var node=StorageNode(path: entry.path, kind: entry.kind,
-            logicalBytes: charged ? entry.logicalBytes : 0, allocatedBytes: charged ? entry.allocatedBytes : 0,
+            logicalBytes: charged && !opaque ? entry.logicalBytes : 0, allocatedBytes: charged ? entry.allocatedBytes : 0,
             fileCount: entry.kind == "file" ? 1 : 0, newestModifiedNanoseconds: entry.modifiedNanoseconds)
         node.isComplete=complete ?? (entry.kind != "directory")
         if entry.kind == "directory" { try bind(entry.path, 1, to: insert) }

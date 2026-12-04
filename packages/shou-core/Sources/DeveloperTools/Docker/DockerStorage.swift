@@ -14,7 +14,7 @@ public struct DockerStorageContext: Codable, Sendable, Equatable, Identifiable {
     public init(name: String, endpoint: String, current: Bool = false) { self.name=name; self.endpoint=endpoint; self.current=current }
 }
 
-public enum DockerStorageKind: String, Codable, Sendable { case buildCache, container, image, volume }
+public enum DockerStorageKind: String, Codable, Sendable, CaseIterable { case buildCache, container, image, volume }
 
 public struct DockerStorageObject: Codable, Sendable, Equatable, Identifiable {
     public var id: String { kind.rawValue + ":" + objectId }
@@ -57,8 +57,11 @@ public struct DockerStorageInventory: Codable, Sendable {
     public let objects: [DockerStorageObject]
     public let reclamation: DockerDiskReclamation?
     public let reclamationIssue: String?
-    public init(context: DockerStorageContext, daemonId: String, executableIdentity: String, objects: [DockerStorageObject], reclamation: DockerDiskReclamation? = nil, reclamationIssue: String? = nil) {
+    public let unavailableKinds: [DockerStorageKind]?
+    public init(context: DockerStorageContext, daemonId: String, executableIdentity: String, objects: [DockerStorageObject],
+                reclamation: DockerDiskReclamation? = nil, reclamationIssue: String? = nil, unavailableKinds: [DockerStorageKind]? = nil) {
         self.context=context; self.daemonId=daemonId; self.executableIdentity=executableIdentity; self.objects=objects; self.reclamation=reclamation; self.reclamationIssue=reclamationIssue
+        self.unavailableKinds=unavailableKinds
     }
     public func sameBackend(as other: Self) -> Bool {
         context.name == other.context.name && context.endpoint == other.context.endpoint && daemonId == other.daemonId && executableIdentity == other.executableIdentity
@@ -69,12 +72,17 @@ public struct DockerStorageInventory: Codable, Sendable {
 /// executable, mount point, disk path, container image or command-line option.
 public protocol DockerStorageOperating: Sendable {
     func contexts() throws -> [DockerStorageContext]
-    func observe(context: String) throws -> DockerStorageInventory
+    func observe(context: String, kinds: Set<DockerStorageKind>, includeDisk: Bool) throws -> DockerStorageInventory
     /// Rechecks this exact object and backend, uses a non-forced owner operation,
     /// and verifies absence. It must never expand to newly discovered objects.
     func remove(_ object: DockerStorageObject, inventory: DockerStorageInventory, cacheBefore: Date) throws
     func reclaim(_ evidence: DockerDiskReclamation, inventory: DockerStorageInventory) throws -> DockerDiskReclamation
     func availableBytes(inventory: DockerStorageInventory) -> Int64?
+}
+public extension DockerStorageOperating {
+    func observe(context: String) throws -> DockerStorageInventory {
+        try observe(context: context, kinds: Set(DockerStorageKind.allCases), includeDisk: true)
+    }
 }
 
 public struct DockerStorageScan: Codable, Sendable {
@@ -162,8 +170,12 @@ public actor DockerStorageService {
               try store.read("docker-storage-intents", id: reviewed.id) == nil else { throw ShouError("confirmation_required", "Docker cleanup expired, changed or was already started.") }
         let total=reviewed.objects.count
         progress(.init(phase: .checking, removedCount: 0, objectCount: total))
-        let initial=try platform.observe(context: reviewed.scan.inventory.context.name)
-        guard initial.sameBackend(as: reviewed.scan.inventory), reviewed.objects.allSatisfy({ object in initial.objects.contains { $0 == object && $0.blockingReason == nil } }),
+        let initial=try platform.observe(context: reviewed.scan.inventory.context.name,
+                                         kinds: Set(reviewed.objects.map(\.kind)), includeDisk: reviewed.reclaimDisk)
+        guard initial.sameBackend(as: reviewed.scan.inventory), reviewed.objects.allSatisfy({ object in initial.objects.contains {
+            $0.id == object.id && $0.revision == object.revision && $0.state == object.state &&
+                $0.references == object.references && $0.blockingReason == nil
+        } }),
               !reviewed.reclaimDisk || initial.reclamation?.fingerprint == reviewed.scan.inventory.reclamation?.fingerprint else {
             throw ShouError("plan_stale", "Docker objects or the backend changed. Review storage again.")
         }
@@ -197,7 +209,7 @@ public actor DockerStorageService {
             do {
                 guard !Task.isCancelled else { throw ShouError("cancelled", "Disk reclamation did not start.") }
                 progress(.init(phase: .checkingDisk, removedCount: total, objectCount: total))
-                let current=try platform.observe(context: initial.context.name)
+                let current=try platform.observe(context: initial.context.name, kinds: [], includeDisk: true)
                 guard current.sameBackend(as: initial), let evidence=current.reclamation,
                       evidence.fingerprint == initial.reclamation?.fingerprint else { throw ShouError("plan_stale", "The virtual disk changed before reclamation.") }
                 receipt.diskBefore=evidence; receipt.diskState="reclaiming"; try save()

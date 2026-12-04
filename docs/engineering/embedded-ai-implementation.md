@@ -14,6 +14,8 @@ Connections separate protocol, API root, model and credential reference. Credent
 
 AI output is untrusted. A proposal becomes a disabled rule draft, passes the closed parser, receives an independent preview and needs explicit enablement and a fresh scan. Model output cannot bypass protection, confirmation, expiry or native identity verification.
 
+A wide overview with unresolved folders and no draft hands off to the disclosed main model while budget remains. Reserved decision requests review its drafts. Follow-up folders come from saved scan evidence and checkpoints, favor pending directories and exclude paths marked for retention. Opening saved results or preparing a child folder from a reusable scan is local.
+
 Cancellation revokes future requests and preserves actual task state. Provider errors, incomplete evidence, unavailable credentials and exhausted budgets remain distinct from completion. Investigations must not silently resend evidence to a different provider.
 
 ## Verification

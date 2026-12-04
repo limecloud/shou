@@ -63,6 +63,45 @@ func storageCatalogParentIDsPreserveNestedNamesAndTotals() throws {
     try expect(try loaded.entry(at: ".")?.node.fileCount == 1)
 }
 
+func storageAllocationCountsOpaqueCloudMetadataWithoutMakingItRemovable() throws {
+    let fixture=try Fixture(), url=fixture.base.appendingPathComponent("cloud-metadata.sqlite")
+    let catalog=try StorageCatalog(url: url, create: true)
+    let identity=try fixture.fs.analysisRootIdentity(fixture.workspace.path)
+    let root=try catalog.append(identity, name: ".", parentID: 0)
+    var file=identity
+    file.path="on-demand"; file.kind="special"; file.inode += 1
+    file.logicalBytes=8_000_000; file.allocatedBytes=4096; file.links=2
+    let primary=try catalog.append(file, name: file.path, parentID: root.id, countsOpaqueAllocation: true).node
+    file.path="same-inode"
+    let duplicate=try catalog.append(file, name: file.path, parentID: root.id, countsOpaqueAllocation: true).node
+    let ordinary=try catalog.append(file, name: "unmeasured-mount", parentID: root.id, complete: false).node
+    try expect(primary.logicalBytes == 0 && primary.allocatedBytes == 4096 && primary.isComplete == true)
+    try expect(duplicate.allocatedBytes == 0 && ordinary.allocatedBytes == 0 && ordinary.isComplete == false)
+    try expect(StorageRemovalPolicy.reason(root: fixture.workspace.path, path: file.path, entry: file,
+                                           home: fixture.base.path, protectedPaths: []) != nil)
+}
+
+#if os(macOS)
+func storageDirectoryRefreshesEvidenceBeforeReadingChildren() throws {
+    let fixture=try Fixture()
+    let original=fixture.workspace.appendingPathComponent("before.bin")
+    let replacement=fixture.workspace.appendingPathComponent("after.bin")
+    try Data("fixture".utf8).write(to: original)
+    let url=fixture.base.appendingPathComponent("changed-directory.sqlite")
+    let measurement=try fixture.fs.measureStorage(fixture.workspace.path, catalog: url, cancelled: { false }, progress: { progress in
+        if progress.stage == "scanning" && progress.entryCount == 1 {
+            try? FileManager.default.moveItem(at: original, to: replacement)
+        }
+    })
+    let catalog=try StorageCatalog(url: url)
+    try expect(measurement.tree.complete && measurement.tree.issues.isEmpty)
+    try expect(try catalog.entry(at: "before.bin") == nil)
+    try expect(try catalog.entry(at: "after.bin")?.entry.kind == "file")
+}
+#else
+func storageDirectoryRefreshesEvidenceBeforeReadingChildren() throws {}
+#endif
+
 func storageCatalogDirectoryCursorPreservesIDsDuringInserts() throws {
     let fixture=try Fixture(), url=fixture.base.appendingPathComponent("directory-cursor.sqlite")
     let catalog=try StorageCatalog(url: url, create: true)

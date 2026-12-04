@@ -234,7 +234,7 @@ Set-PSReadLineKeyHandler -Key F12 -ScriptBlock {{
             cli_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
         with cli.with_suffix('.dll').open('rb') as stream:
             assembly_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        report = dict(format_version=1, source_commit=os.environ.get('GITHUB_SHA'), checks=checks,
+        report = dict(format_version=1, source_commit=os.environ.get('SHOU_SOURCE_COMMIT') or os.environ.get('GITHUB_SHA'), checks=checks,
                       success=failure is None, failure=failure, owned_shell_forced_close=forced_close,
                       product_invoked=invoked.exists(), input_evaluated=evaluated.exists(), profile_modified=False,
                       cli_sha256=cli_digest,

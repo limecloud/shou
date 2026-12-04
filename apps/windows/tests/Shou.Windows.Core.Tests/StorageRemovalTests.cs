@@ -95,6 +95,8 @@ public sealed class StorageRemovalTests
         var fixture = await CleanupTests.Fixture.Create(2);
         var denied = fixture.Workspace.Path.Append("project-0/target");
         var available = fixture.Workspace.Path.Append("project-1/target");
+        var dashPrefixedFile = available.Append("-cache.bin");
+        fixture.Files.Add(dashPrefixedFile.Value);
         if (incompleteAtDiscovery) fixture.Files.Denied.Add(denied.Value);
         var snapshot = await Scan(fixture);
         fixture.Files.Denied.Add(denied.Value);
@@ -102,7 +104,9 @@ public sealed class StorageRemovalTests
         var review = await service.ReviewStorageRemovalAsync(snapshot, [denied, available]);
         Assert.Equal(new StorageRemovalSkip(denied, "coverage_incomplete"), Assert.Single(review.SkippedItems));
         var plan = Assert.IsType<CleanupPlan>(review.Plan);
-        Assert.Equal(available, Assert.Single(plan.Items).Path);
+        var item = Assert.Single(plan.Items);
+        Assert.Equal(available, item.Manifest[0].Path);
+        Assert.Contains(item.Manifest, entry => entry.Path == dashPrefixedFile);
         Assert.Single(plan.Sources);
         Assert.Equal(0, fixture.Mutation.Calls);
         var consent = await service.ConfirmAsync(plan.Id, new CleanupTests.Confirmation());
@@ -110,6 +114,7 @@ public sealed class StorageRemovalTests
         Assert.Equal(CleanupExecutionState.Completed, result.State);
         Assert.True(fixture.Files.Entries.ContainsKey(denied.Append("cache.bin").Value));
         Assert.False(fixture.Files.Entries.ContainsKey(available.Value));
+        Assert.False(fixture.Files.Entries.ContainsKey(dashPrefixedFile.Value));
     }
 
     [Fact]

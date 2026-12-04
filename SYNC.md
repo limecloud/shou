@@ -1,5 +1,27 @@
 # Platform synchronization / 跨端对齐
 
+## v0.27.0 Windows release review / Windows 发布复核
+
+The `v0.24.0`, `v0.24.1`, `v0.25.0` and `v0.26.0` releases each shipped matching Windows x64 and ARM64 preview archives. In `v0.26.0`, the same-commit native Windows suite ran independently of the release. Starting with `v0.27.0`, publication waits for the reusable native Windows workflow on the release commit. It tests x64 and ARM64, verifies the ARM64 archives on an ARM64 runner and checks the published Windows filenames against the release version / 上四个版本的 Windows 预览包版本号与标签一致。v0.26.0 的同源 Windows 原生检查独立运行。v0.27.0 起，发布等待本次提交的双架构验收。
+
+| Capability / 能力 | macOS | Windows |
+| --- | --- | --- |
+| Space Analysis and Large Files partial cleanup / 空间分析与大文件部分清理 | Valid manifests with hyphen-prefixed names load. A damaged item-specific plan is skipped before mutation. / 支持连字符开头的名称，单项计划损坏可跳过。 | The review already skips inaccessible or missing targets and keeps eligible siblings. Manifests use full paths, with the parent before its descendants. The regression covers a sibling containing `-cache.bin`. Public execution remains gated. / 审阅已支持跳过不可处理项，完整路径排序使父路径先于子项。回归覆盖包含 `-cache.bin` 的独立目录，公开执行仍受限。 |
+| Find Cleanup Candidates and storage coverage / 查找可清理项与覆盖详情 | The built-in AI inspector, cloud allocation accounting and retry of small changing folders are available. / 已接通内置 AI 调查、本机云端占用计量及小目录重读。 | Space Analysis and Large Files offer local browsing and coverage results. Built-in AI investigation and the new macOS cloud accounting have no Windows implementation. / 提供本地浏览和覆盖结果，内置 AI 调查及本轮云端计量尚未实现。 |
+| Storage maintenance and software updates / 存储维护与软件更新 | Dedicated SQLite compaction, Docker/Colima storage and Homebrew/mise update checks. / SQLite 压缩、Docker／Colima 专项和 Homebrew／mise 更新。 | Windows has its own Shou record review and WinGet update discovery. General SQLite compaction and Docker/Colima storage cleanup are unavailable. / 已有独立的 Shou 记录审阅与 WinGet 更新发现，通用 SQLite 压缩与 Docker／Colima 专项尚未接通。 |
+
+## Partial Space Analysis cleanup, 2026-12-04 / 空间分析部分清理
+
+macOS identifies the root by its literal path in sorted manifests, including when names such as `-cache` sort first. A corrupt individual removal plan detected before execution is skipped with its reason. Independently verified selections continue. Shared scan and journal failures retain their stop behavior. The Windows cleanup implementation has no changes for this fix / macOS 按根路径核验排序后的清单。执行前发现单项计划损坏时，结果列出跳过原因并继续核验其他独立项。
+
+The macOS arm64 Debug fixture app reported one item moved to Trash and one skipped, then restored the moved directory. File contents, the untouched sibling and the recorded scope were verified. The 379 Core checks and 34 storage CLI checks passed. The last native CLI fixture in the full script stopped at `build_process_running` for Node dependencies / 真实界面仅用生成数据验收，已核验部分清理和恢复。完整脚本最后一项因 Node 构建进程检测受阻。
+
+## Space Analysis, AI and Docker / 空间分析、AI 清理与 Docker
+
+macOS opens AI cleanup for the selected scope, prioritizes reviewable matches and exact follow-up folders, and keeps evidence and usage in Details. The main model can analyze an unresolved overview using the remaining budget. A fresh local scan and the existing cleanup confirmation still govern actual removal. Storage scanning counts local allocation for cloud placeholder files and retries changes in small directories before publishing their rows. Coverage shows the relevant next action, with paths on demand / macOS 直接进入调查，优先显示可审阅清理项和待查目录。云端占位文件按本机占用统计，扫描中变化的小目录有界重试。Windows 本轮仅同步双语文本资源。
+
+Docker timeouts in image or usage inventory preserve independently verified containers and volumes. Cleanup rechecks only the selected kinds and confirms their current references. The macOS read-only Colima probe returned 360 objects in 21.91 seconds with image and build-cache coverage unavailable and a verified TRIM dry run. Generated regressions pass 8/8 Docker checks, 7/7 storage checks and 126 AI CLI checks. The isolated native app opened a saved investigation, prepared an exact follow-up folder, reviewed and removed only the generated cache, and displayed its successful receipt. The source and unselected directories were verified intact / 真实 Colima 只读验收，清理操作用生成数据验证。原生应用已走通从 AI 建议到确切范围清理及回执。
+
 ## v0.26.0 macOS responsiveness / macOS 响应改进
 
 Developer Tools shows the package and action throughout Homebrew execution. The version page presents the review before confirmation. Once the result is available, the inventory refresh uses the background discovery path. Software Updates checks its selected source in the background and discards results from a source the user has left. The audit also reviewed the navigation lock, cancellation and result paths for cleanup, storage, app management, privacy and monitoring / 本轮优化范围为 macOS 的操作反馈和记录读取，Windows 预览继续按原生发布门禁验收。

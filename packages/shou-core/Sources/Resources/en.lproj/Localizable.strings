@@ -453,6 +453,7 @@
 "Choose a disk or folder to explore its storage usage." = "Choose a disk or folder to explore its storage usage.";
 "Choose a folder inside the selected workspace, not the workspace itself." = "Choose a folder inside the selected workspace, not the workspace itself.";
 "Choose a folder or enter a relative pattern." = "Choose a folder or enter a relative pattern.";
+"Choose a folder shown in the investigation results." = "Choose a folder shown in the investigation results.";
 "Choose a local folder without links." = "Choose a local folder without links.";
 "Choose a project folder to inspect build outputs and caches." = "Choose a project folder to inspect build outputs and caches.";
 "Choose a rebuildable output folder inside this workspace. No files will be removed." = "Choose a rebuildable output folder inside this workspace. No files will be removed.";
@@ -510,6 +511,7 @@
 "Cleaning selected items…" = "Cleaning selected items…";
 "Cleaning tool-managed storage…" = "Cleaning tool-managed storage…";
 "Cleanup" = "Cleanup";
+"Cleanup Candidates" = "Cleanup Candidates";
 "Cleanup Category" = "Cleanup Category";
 "Cleanup Impact" = "Cleanup Impact";
 "Cleanup Options" = "Cleanup Options";
@@ -554,6 +556,7 @@
 "Close browser first" = "Close browser first";
 "Close browsers, choose a time range, and scan supported history and cookies." = "Close browsers, choose a time range, and scan supported history and cookies.";
 "Close the browser first. Cleaning permanently deletes selected database records. It does not move them to Trash or provide restore. No sources are selected automatically." = "Close the browser first. Cleaning permanently deletes selected database records. It does not move them to Trash or provide restore. No sources are selected automatically.";
+"Cloud folders stay online. The scan measures local storage." = "Cloud folders stay online. The scan measures local storage.";
 "Cloud-only content was not downloaded." = "Cloud-only content was not downloaded.";
 "CocoaPods download cache" = "CocoaPods download cache";
 "CodeBuddy CN caches" = "CodeBuddy CN caches";
@@ -581,6 +584,7 @@
 "Comparison budgets must be numeric." = "Comparison budgets must be numeric.";
 "Comparison unavailable" = "Comparison unavailable";
 "Complete" = "Complete";
+"Complete This Scan" = "Complete This Scan";
 "Completed" = "Completed";
 "Completed operations and their actual results appear here." = "Completed operations and their actual results appear here.";
 "Completed operations and their recorded results will appear here." = "Completed operations and their recorded results will appear here.";
@@ -637,7 +641,9 @@
 "Continue" = "Continue";
 "Continue Investigation" = "Continue Investigation";
 "Continue Scanning This Directory" = "Continue Scanning This Directory";
+"Continue to Cleanup" = "Continue to Cleanup";
 "Continue with Accessible Folders" = "Use Accessible Folders";
+"Continuing also saves this rule for future scans." = "Continuing also saves this rule for future scans.";
 "Cookies" = "Cookies";
 "Cookies · may sign you out" = "Cookies, may sign you out";
 "Cookies, may sign you out" = "Cookies, may sign you out";
@@ -795,7 +801,9 @@
 "Docker build cache" = "Docker build cache";
 "Docker cache reclamation happens inside its virtual disk. Host space may require the backend’s supported reclamation operation." = "Docker cache reclamation happens inside its virtual disk. Host space may require the backend’s supported reclamation operation.";
 "Docker containers" = "Containers";
+"Docker could not verify" = "Docker could not verify";
 "Docker images" = "Images";
+"Docker is slow to respond. Check that the selected environment is running, then check again." = "Docker is slow to respond. Check that the selected environment is running, then check again.";
 "Docker storage" = "Docker storage";
 "Docker storage…" = "Docker storage…";
 "Documents" = "Documents";
@@ -898,6 +906,7 @@
 "Filter Databases" = "Filter Databases";
 "Filter this folder" = "Filter this folder";
 "Final Cut Pro caches" = "Final Cut Pro caches";
+"Find Cleanup Candidates" = "Find Cleanup Candidates";
 "Find Scan Locations" = "Find Scan Locations";
 "Find caches and temporary files you can clear." = "Find caches and temporary files you can clear.";
 "Find known app caches without choosing folders." = "Find known app caches without choosing folders.";
@@ -925,6 +934,7 @@
 "Flutter build outputs and Dart tool caches" = "Flutter build outputs and Dart tool caches";
 "FlyEnv storage" = "FlyEnv storage";
 "Folder relative to workspace" = "Folder relative to workspace";
+"Folders to Investigate Next" = "Folders to Investigate Next";
 "Follow System" = "Follow System";
 "Follow-up confirmation does not match." = "Follow-up confirmation does not match.";
 "Follow-up needs verification" = "Follow-up needs verification";
@@ -1113,8 +1123,10 @@
 "Investigate the entire saved scan, including its child folders. A broad overview may reach the per-investigation limit; you can then investigate individual folders." = "Investigate the entire saved scan, including its child folders. A broad overview may reach the per-investigation limit; you can then investigate individual folders.";
 "Investigate this folder with your model" = "Investigate this folder with your model";
 "Investigate with AI…" = "Investigate with AI…";
+"Investigation Details" = "Investigation Details";
 "Investigation Folder" = "Investigation Folder";
 "Investigation Goal" = "Investigation Goal";
+"Investigation Options" = "Investigation Options";
 "Investigation Scope" = "Investigation Scope";
 "Investigation budget reached" = "Investigation budget reached";
 "Investigation cancelled." = "Investigation cancelled.";
@@ -1259,6 +1271,7 @@
 "Maven normally recreates compiled outputs and generated source on the next build." = "Maven normally recreates compiled outputs and generated source on the next build.";
 "Maximum discovery depth (1–32)" = "Maximum discovery depth (1–32)";
 "Measure Folder" = "Measure Folder";
+"Measure This Folder Again" = "Measure This Folder Again";
 "Measure the whole workspace" = "Measure the whole workspace";
 "Measure this folder locally first. AI starts only after you review the results and choose Start Investigation." = "Measure this folder locally first. AI starts only after you review the results and choose Start Investigation.";
 "Measured Space" = "Measured Space";
@@ -1356,6 +1369,7 @@
 "No changed observations in this directory." = "No changed observations in this directory.";
 "No cleanup history" = "No cleanup history";
 "No cleanup history yet." = "No cleanup history yet.";
+"No cleanup rules to review for this folder." = "No cleanup rules to review for this folder.";
 "No compatible installer is available for this installation scope." = "No compatible installer is available for this installation scope.";
 "No compatible update is available." = "No compatible update is available.";
 "No configuration file was found in the detected sources." = "No configuration file was found in the detected sources.";
@@ -1785,6 +1799,7 @@
 "Refresh Status" = "Refresh Status";
 "Refresh Tools & Services" = "Refresh Tools & Services";
 "Refresh Versions" = "Refresh Versions";
+"Refresh the scan before reviewing cleanup." = "Refresh the scan before reviewing cleanup.";
 "Refresh to update extension totals after cleanup." = "Refresh to update extension totals after cleanup.";
 "Refreshing affected cleanup locations…" = "Refreshing affected cleanup locations…";
 "Registered Projects" = "Registered Projects";
@@ -2145,6 +2160,7 @@
 "Selections across locations are reviewed together. Filtering keeps your selection." = "Selections across locations are reviewed together. Filtering keeps your selection.";
 "Send Feedback…" = "Send Feedback…";
 "Sends relative folder names, sizes and your answers to the selected service. File contents and absolute home paths are excluded. Results are saved locally." = "Sends relative folder names, sizes and your answers to the selected service. File contents and absolute home paths are excluded. Results are saved locally.";
+"Sends relative names, sizes and your answers. File contents stay on this Mac." = "Sends relative names, sizes and your answers. File contents stay on this Mac.";
 "Sequel Ace caches" = "Sequel Ace caches";
 "Sequel Pro caches" = "Sequel Pro caches";
 "Serious" = "Serious";
@@ -2249,9 +2265,11 @@
 "Some applications could not be fully inspected. Review ownership notices before selecting associated files." = "Some applications could not be fully inspected. Review ownership notices before selecting associated files.";
 "Some browser data could not be accessed. Review Full Disk Access and your exclusions, then scan again." = "Some browser data could not be accessed. Review Full Disk Access and your exclusions, then scan again.";
 "Some browser profiles could not be scanned. Accessible sources are shown below." = "Some browser profiles could not be scanned. Accessible sources are shown below.";
+"Some cloud folder contents are online only." = "Some cloud folder contents are online only.";
 "Some developer tool locations could not be read." = "Some developer tool locations could not be read.";
 "Some files belong to another user." = "Some files belong to another user.";
 "Some files could not be permanently removed. Other eligible files were processed." = "Some files could not be permanently removed. Other eligible files were processed.";
+"Some folders need disk access." = "Some folders need disk access.";
 "Some history records or locations could not be verified." = "Some history records or locations could not be verified.";
 "Some installed applications share a bundle identifier. Their caches were not included." = "Some installed applications share a bundle identifier. Their caches were not included.";
 "Some items could not be removed. Review the result." = "Some items could not be removed. Review the result.";
@@ -2274,6 +2292,7 @@
 "Some startup definitions could not be inspected." = "Some startup definitions could not be inspected.";
 "Some startup entries could not be read." = "Some startup entries could not be read.";
 "Some startup sources could not be read. The list may be incomplete." = "Some startup sources could not be read. The list may be incomplete.";
+"Some storage could not be measured." = "Some storage could not be measured.";
 "Some tools could not be checked. Open the owning tool, then check again." = "Some tools could not be checked. Open the owning tool, then check again.";
 "Sort" = "Sort";
 "Sort applications" = "Sort applications";
@@ -2513,7 +2532,7 @@
 "The operation will stop at a safe boundary. Unstarted items will stay unchanged. Review processed items in History; they are not automatically restored." = "The operation will stop at a safe boundary. Unstarted items will stay unchanged. Review processed items in History; they are not automatically restored.";
 "The original cleanup match could not be reproduced." = "The original cleanup match could not be reproduced.";
 "The output file already exists. Choose another filename; existing files were preserved." = "The output file already exists. Choose another filename; existing files were preserved.";
-"The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder." = "The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder.";
+"The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder." = "The overview reached its 8-directory limit.";
 "The owner or leftover scope changed. Scan again." = "The owner or leftover scope changed. Scan again.";
 "The owning application regenerates these caches; future launches or builds may require downloads." = "The owning application regenerates these caches; future launches or builds may require downloads.";
 "The package inventory is incomplete. Refresh it before selecting updates." = "The package inventory is incomplete. Refresh it before selecting updates.";
@@ -2599,6 +2618,7 @@
 "This application requires elevated access. Automatic administrator removal is not supported." = "This application requires elevated access. Automatic administrator removal is not supported.";
 "This backend has no verified disk reclamation adapter. Containers and volumes are not stopped or removed to shrink a disk." = "This backend has no verified disk reclamation adapter. Containers and volumes are not stopped or removed to shrink a disk.";
 "This cannot be undone through Shou. Each source commits separately; a failure may leave a partial result. Cloud-synced copies and other browser data remain outside this scope." = "This cannot be undone through Shou. Each source commits separately; a failure may leave a partial result. Cloud-synced copies and other browser data remain outside this scope.";
+"This category is unavailable." = "This category is unavailable.";
 "This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running." = "This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running.";
 "This changes startup configuration for the selected items. Running processes are not terminated." = "This changes startup configuration for the selected items. Running processes are not terminated.";
 "This changes the current user's launchd override for %@. Existing processes are not terminated." = "This changes the current user's launchd override for %@. Existing processes are not terminated.";

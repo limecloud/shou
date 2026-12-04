@@ -120,25 +120,32 @@ func storageBatchReviewSkipsIncompleteTargetsAndExecutesCompleteSiblings() async
     for action in ["permanent", "trash"] {
         let fixture=try Fixture()
         try fixture.put("project/target/extra.bin")
-        try fixture.put("project/z-complete.bin")
+        try fixture.put("project/z-complete/-generated.bin")
         let engine=ShouEngine(store: fixture.store, filesystem: FixtureFileSystem(native: fixture.fs, trash: fixture.trash))
         let scan=try await engine.scanStorage(path: fixture.workspace.path)
-        let review=try await engine.reviewStorageRemoval(scanId: scan.id, paths: ["project/target", "project/target/artifact.bin", "project/z-complete.bin"],
+        let review=try await engine.reviewStorageRemoval(scanId: scan.id, paths: ["project/target", "project/target/artifact.bin", "project/z-complete"],
             action: action, budget: ScanBudget(maxEntries: 2))
         let plan=try require(review.plan)
-        try expect(plan.items.map(\.path) == ["project/z-complete.bin"])
+        try expect(plan.items.map(\.path) == ["project/z-complete"])
         try expect(review.skippedItems.count == 1 && review.skippedItems[0].relativePath == "project/target")
         try expect(review.skippedItems[0].state == "skipped" && review.skippedItems[0].manifest.isEmpty)
         try expect(review.skippedItems[0].error?.contains("resource_limit") == true)
         try expect(try await engine.history().isEmpty)
-        try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("project/z-complete.bin").path))
+        try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("project/z-complete/-generated.bin").path))
         let saved=try await engine.storageRemovalPlan(plan.id)
         try expect(saved.items.map(\.path) == plan.items.map(\.path))
         let receipt=try await engine.executeStorageRemoval(planId: plan.id, confirmedDigest: plan.digest, entryPoint: "test")
         try expect(receipt.state == "completed" && receipt.items.count == 1)
         try expect(receipt.items[0].state == (action == "permanent" ? "purged" : "trashed"))
         try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("project/target/artifact.bin").path))
-        try expect(!FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("project/z-complete.bin").path))
+        try expect(!FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("project/z-complete").path))
+        if action == "trash" {
+            let ids=receipt.items.map(\.id)
+            let digest=try await engine.followUpDigest(executionId: receipt.id, itemIds: ids, action: "restore")
+            let restored=try await engine.followUp(executionId: receipt.id, itemIds: ids, action: "restore", confirmedDigest: digest)
+            try expect(restored[0].state == "completed")
+            try expect(FileManager.default.fileExists(atPath: fixture.workspace.appendingPathComponent("project/z-complete/-generated.bin").path))
+        }
     }
 }
 

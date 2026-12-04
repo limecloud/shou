@@ -55,6 +55,7 @@ class Provider(BaseHTTPRequestHandler):
             if "generated" in criteria:
                 path=body["state"]["directory"]["directory"]["path"]
                 verdict=("unknown" if scenario == "unknown" else
+                         ("personal" if path == "retained" else "mixed") if scenario in ("overview", "overview_empty") else
                          "mixed" if path == "." else "generated" if path.endswith("cache") else "personal")
             else:
                 retention=body["state"].get("user_retention_statements", [])
@@ -116,6 +117,12 @@ class Provider(BaseHTTPRequestHandler):
                 call = calls[step]
         elif scenario == "escape" and step < 2:
             call = ("list_directory", {"path": "../private" if step == 0 else "/etc", "offset": 0})
+        elif scenario == "overview_review" and step < 2:
+            path = "project-a/output-cache"
+            call = ("inspect_directory", {"path": path}) if step == 0 else (
+                "propose_rule", {"path": path, "name": "Fixture build output", "explanation": "Generated build output.",
+                                 "rebuildNote": "Run fixture-build again.", "limitations": ["Retain source."],
+                                 "minimumAgeDays": None})
         elif scenario == "wildcard" and step < 2:
             call = ("list_directory", {"path": ".", "offset": 0}) if step == 0 else (
                 "propose_rule", {"path": "cache*", "name": "Bad wildcard", "explanation": "Must be refused.", "rebuildNote": "Unknown.", "limitations": [], "minimumAgeDays": None})
@@ -166,6 +173,12 @@ def main():
             (folder / "build/.ssh").mkdir()
             (folder / "build/.ssh/private-key").write_text("DO_NOT_SEND_PRIVATE_FIXTURE")
             (folder / "source.swift").write_text("DO_NOT_SEND_FILE_CONTENT")
+            broad = folder / "overview"
+            for project, size in (("project-a", 16), ("project-b", 12), ("project-c", 8), ("retained", 20)):
+                cache = broad / project / "output-cache"
+                cache.mkdir(parents=True)
+                (cache / "fixture.bin").write_bytes(b"x" * (4096 * size))
+            (broad / "project-a/source.swift").write_text("DO_NOT_SEND_SOURCE")
             env = dict(os.environ, SHOU_DATA_DIR=str(base / "records"), SHOU_AI_FIXTURE_KEY="fixture-key",
                        OPENAI_API_KEY="must-not-use-ambient-key", ANTHROPIC_API_KEY="must-not-use-ambient-key")
 
@@ -276,6 +289,36 @@ def main():
                     imported=run("ai", "advice", "import", "--investigation-id", state["id"], "--advice-id", advice["id"])["data"]
                     assert imported["rule"]["match"]["relative_patterns"] == ["build/cache"]
                 print(f"PASS Jev-first {decision}: configured main model, bounded decisions, guarded drafts and ZERO main-model calls")
+
+            # A broad overview preserves budget for actionable findings, and otherwise returns exact follow-up folders.
+            retention = "Preserve every source file. Fixture build output is reproducible with fixture-build."
+            for scenario, decision in (("overview_review", "overview"), ("overview_empty", "overview_empty")):
+                connection=profile("chat_completions", scenario, decision=decision)
+                before=COUNTS[f"jev:{decision}"]
+                state=run("ai", "investigate", "--scan-id", scan, "--path", "overview", "--connection-id", connection,
+                          "--request", retention)["data"]
+                assert state["status"] == "complete" and state["escalation_reasons"], state
+                assert COUNTS[f"chat_completions:{scenario}"] > 0
+                assert 6 <= COUNTS[f"jev:{decision}"] - before <= 8
+                requests=[body for _, _, body in REQUESTS if body["model"] == f"chat_completions:{scenario}"]
+                assert "unresolved_directories" in json.dumps(requests)
+                assert str(folder) not in json.dumps(requests) and "DO_NOT_SEND_SOURCE" not in json.dumps(requests)
+                saved=run("ai", "show", "--investigation-id", state["id"])["data"]
+                if scenario == "overview_review":
+                    assert [item["path"] for item in state["advice"]] == ["overview/project-a/output-cache"], state
+                    advice=state["advice"][0]
+                    rule=run("ai", "advice", "import", "--investigation-id", state["id"], "--advice-id", advice["id"])["data"]["rule"]
+                    assert rule["match"]["relative_patterns"] == ["overview/project-a/output-cache"]
+                    workspace = run("workspaces", "list")["data"][0]
+                    rule_file = base / "overview-rule.json"
+                    rule_file.write_text(json.dumps(rule))
+                    run("rules", "preview", "--file", str(rule_file), "--workspace", workspace["id"])
+                else:
+                    folders=state["follow_up_folders"]
+                    assert not state["advice"] and 1 <= len(folders) <= 5, state
+                    assert saved["follow_up_folders"] == folders
+                    assert all(item["path"].startswith("overview/project-") for item in folders), folders
+            print("PASS broad overview: guarded main-model draft and persisted exact follow-up folders")
 
             # Open-ended understanding escalates only after bounded metadata and clarification.
             connection=profile("chat_completions", "escalation", auth="none", decision="unknown")

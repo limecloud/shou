@@ -53,7 +53,7 @@ try {
     if ($ReportPath) {
         $null = New-Item -ItemType Directory -Path (Split-Path $ReportPath -Parent) -Force
         [ordered]@{
-            format_version = 1; source_commit = $env:GITHUB_SHA; version = $Version; runtime = $Runtime;
+            format_version = 1; source_commit = $(if ($env:SHOU_SOURCE_COMMIT) { $env:SHOU_SOURCE_COMMIT } else { $env:GITHUB_SHA }); version = $Version; runtime = $Runtime;
             os = [Environment]::OSVersion.VersionString; os_architecture = $HostArchitecture;
             powershell_architecture = $ProcessArchitecture; cli_architecture = $Diagnostics.data.architecture;
             cli_sha256 = (Get-FileHash -LiteralPath $Cli -Algorithm SHA256).Hash;

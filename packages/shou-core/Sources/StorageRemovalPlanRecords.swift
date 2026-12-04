@@ -59,14 +59,15 @@ enum StorageRemovalPlanRecords {
     static func loadWithSources(_ id: String, store: any RecordStore) throws -> Loaded {
         guard let data=try store.read("storage-plans", id: id) else { throw ShouError("invalid_argument", "Unknown space removal plan.") }
         struct Header: Decodable { let formatVersion: Int?; let plan: StorageRemovalPlan? }
-        let header=try Codec.decode(Header.self, from: data)
+        guard let header=try? Codec.decode(Header.self, from: data) else { throw FileManifestRecords.corrupt() }
         guard header.formatVersion != nil || header.plan != nil else {
-            let plan=try Codec.decode(StorageRemovalPlan.self, from: data)
-            guard plan.id == id, plan.manifestFormatVersion == nil, try plan.calculatedDigest() == plan.digest else { throw FileManifestRecords.corrupt() }
+            guard let plan=try? Codec.decode(StorageRemovalPlan.self, from: data),
+                  plan.id == id, plan.manifestFormatVersion == nil,
+                  try plan.calculatedDigest() == plan.digest else { throw FileManifestRecords.corrupt() }
             return Loaded(plan: plan, sources: [])
         }
-        let value=try Codec.decode(Record.self, from: data)
-        guard value.formatVersion == 1, value.plan.manifestFormatVersion == 1, value.plan.id == id,
+        guard let value=try? Codec.decode(Record.self, from: data),
+              value.formatVersion == 1, value.plan.manifestFormatVersion == 1, value.plan.id == id,
               value.plan.items.count == value.manifests.count, (1...5000).contains(value.plan.items.count),
               try value.digest() == value.plan.digest else { throw FileManifestRecords.corrupt() }
         var plan=value.plan, sources=[FileManifestSource]()

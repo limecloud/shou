@@ -38348,13 +38348,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder."
+            "value": "The overview reached its 8-directory limit."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本次概览已分析 8 个目录。请审阅已有发现，再选择具体子目录继续调查。"
+            "value": "本次概览已达到 8 个目录的上限。"
           }
         }
       }
@@ -47620,6 +47620,326 @@
           "stringUnit": {
             "state": "translated",
             "value": "未被容器引用"
+          }
+        }
+      }
+    },
+    "Choose a folder shown in the investigation results.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a folder shown in the investigation results."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择调查结果中列出的目录。"
+          }
+        }
+      }
+    },
+    "Folders to Investigate Next": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folders to Investigate Next"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步调查这些目录"
+          }
+        }
+      }
+    },
+    "No cleanup rules to review for this folder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cleanup rules to review for this folder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此目录暂无可审阅的清理规则。"
+          }
+        }
+      }
+    },
+    "Refresh the scan before reviewing cleanup.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh the scan before reviewing cleanup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请刷新扫描后再审阅清理。"
+          }
+        }
+      }
+    },
+    "Investigation Options": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investigation Options"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调查选项"
+          }
+        }
+      }
+    },
+    "Investigation Details": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Investigation Details"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调查详情"
+          }
+        }
+      }
+    },
+    "Find Cleanup Candidates": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find Cleanup Candidates"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找可清理项"
+          }
+        }
+      }
+    },
+    "Cleanup Candidates": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cleanup Candidates"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可审阅的清理项"
+          }
+        }
+      }
+    },
+    "Sends relative names, sizes and your answers. File contents stay on this Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends relative names, sizes and your answers. File contents stay on this Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送相对名称、大小和你的回答。文件内容留在本机。"
+          }
+        }
+      }
+    },
+    "Continue to Cleanup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue to Cleanup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进入清理"
+          }
+        }
+      }
+    },
+    "Continuing also saves this rule for future scans.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuing also saves this rule for future scans."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续后，这条规则也会用于今后的扫描。"
+          }
+        }
+      }
+    },
+    "Some storage could not be measured.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some storage could not be measured."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分空间暂未统计。"
+          }
+        }
+      }
+    },
+    "Complete This Scan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete This Scan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "补全扫描"
+          }
+        }
+      }
+    },
+    "Some folders need disk access.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some folders need disk access."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分目录需要磁盘访问权限。"
+          }
+        }
+      }
+    },
+    "Measure This Folder Again": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure This Folder Again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新统计当前目录"
+          }
+        }
+      }
+    },
+    "Cloud folders stay online. The scan measures local storage.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud folders stay online. The scan measures local storage."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描只统计本机占用，云端目录无需下载。"
+          }
+        }
+      }
+    },
+    "Some cloud folder contents are online only.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some cloud folder contents are online only."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分云端目录内容仅在线可用。"
+          }
+        }
+      }
+    },
+    "Docker could not verify": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker could not verify"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker 暂未核实以下项目"
+          }
+        }
+      }
+    },
+    "This category is unavailable.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This category is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此类别暂时无法核实。"
+          }
+        }
+      }
+    },
+    "Docker is slow to respond. Check that the selected environment is running, then check again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker is slow to respond. Check that the selected environment is running, then check again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Docker 响应超时。请检查所选环境是否正在运行，然后重新检查。"
           }
         }
       }

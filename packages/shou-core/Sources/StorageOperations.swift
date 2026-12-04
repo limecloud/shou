@@ -344,7 +344,15 @@ extension ShouEngine {
     }
     public func executeStorageRemoval(planId: String, confirmedDigest: String, entryPoint: String, progress: @Sendable (ExecutionProgress) -> Void = { _ in }) throws -> ExecutionReceipt {
         let lease=try store.lock(); defer { lease.release() }
-        let loaded=try StorageRemovalPlanRecords.loadWithSources(planId, store: store)
+        let loaded: StorageRemovalPlanRecords.Loaded
+        do {
+            loaded=try StorageRemovalPlanRecords.loadWithSources(planId, store: store)
+        } catch var error as ShouError where error.code == "store_corrupt" {
+            // Only failures reading this plan are scoped to it. Shared scan and
+            // journal errors must never be reported as an unstarted item.
+            error.details["storage_plan_id"]=planId
+            throw error
+        }
         let plan=loaded.plan
         guard plan.state == "ready" else { throw ShouError("already_executed", "This removal was already started.") }
         guard plan.expiresAt > now(), plan.digest == confirmedDigest else { throw ShouError("confirmation_required", "Removal confirmation expired or does not match.") }
@@ -370,7 +378,8 @@ extension ShouEngine {
             guard try self.filesystem.analysisRootIdentity(scan.rootPath).sameObject(as: scan.identity) else { throw ShouError("access_expired", "Analysis root changed.") }
             let item=plan.items[index]
             if let reason=try self.storageRemovalReason(scan: scan, path: item.path, entry: savedEntries[item.path], context: context, checkDescendants: false) { return reason }
-            guard let saved=savedEntries[item.path], manifest.first?.sameObject(as: saved) == true else {
+            guard let saved=savedEntries[item.path],
+                  manifest.first(where: { $0.path == "." })?.sameObject(as: saved) == true else {
                 throw ShouError("plan_stale", "Selected item changed since confirmation.")
             }
             try FileManifestVerification.beforeMutation(filesystem: self.filesystem, path: items[index].originalPath,

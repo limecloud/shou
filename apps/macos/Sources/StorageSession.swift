@@ -168,7 +168,7 @@ struct StorageLocation: Identifiable {
     var hasChanges: Bool { !removedNodes.isEmpty || storageMeasurementChanged }
     func markStorageMeasurementChanged() { storageMeasurementChanged = true }
     var coverageNotes: [StorageCoverageNote] { (scan?.tree.issues ?? []).map { StorageCoverageNote(issue: $0, root: scan?.rootPath ?? location) }.filter { $0.concerns(path) } }
-    var actionableCoverage: [StorageCoverageNote] { coverageNotes.filter { !$0.systemManaged } }
+    var actionableCoverage: [StorageCoverageNote] { coverageNotes.filter { $0.needsDiskAccess || $0.canRetry } }
     var currentFolderIncomplete: Bool { index.nodes[path]?.isComplete == false }
     var progressTitle: String {
         if stopRequested { return "Stopping scan…" }
@@ -432,19 +432,27 @@ struct StorageLocation: Identifiable {
             for (position, selectedPath) in paths.enumerated() {
                 if Task.isCancelled { break }
                 handled.insert(selectedPath)
+                let path=StorageRemovalPolicy.absolute(root: scan.rootPath, relative: selectedPath)
+                var executingPlanId: String?
                 do {
                     let review=try await engine.reviewStorageRemoval(scanId: scan.id, paths: [selectedPath], action: action)
                     skippedItems.append(contentsOf: review.skippedItems)
                     guard !Task.isCancelled else { handled.remove(selectedPath); break }
                     if let plan=review.plan {
+                        executingPlanId=plan.id
                         let receipt=try await execute(app: app, engine: engine, plan: plan, execution: execution, position: position, total: paths.count)
                         receipts.append(receipt)
                         if receipt.state == "cancelled" || receipt.items.contains(where: { $0.state == "unknown" }) { break }
                     }
                 } catch {
-                    failures.append(StorageRemovalPolicy.absolute(root: scan.rootPath, relative: selectedPath) + "\n" + error.localizedDescription)
-                    let code=(error as? ShouError)?.code ?? ""
-                    if ["cancelled", "store_corrupt", "journal_failed", "access_expired", "authorization_channel_lost"].contains(code) || Task.isCancelled { break }
+                    let failure=error as? ShouError
+                    if let executingPlanId, !Task.isCancelled, failure?.details["storage_plan_id"] == executingPlanId {
+                        skippedItems.append(.skipped(path: path, relativePath: selectedPath, reason: error.localizedDescription))
+                        continue
+                    }
+                    failures.append(path + "\n" + error.localizedDescription)
+                    let code=failure?.code ?? ""
+                    if executingPlanId != nil || Task.isCancelled || ["cancelled", "store_corrupt", "journal_failed", "access_expired", "authorization_channel_lost"].contains(code) { break }
                 }
             }
             for path in paths where !handled.contains(path) {

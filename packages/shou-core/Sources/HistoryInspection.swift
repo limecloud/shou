@@ -65,9 +65,9 @@ enum HistoryInspector {
         for item in receipt.items {
             let origin=try ReceiptOrigins.resolve(receipt: receipt, item: item, homeDirectory: homeDirectory)
             let workspaceMatches=(try? ReceiptOrigins.identity(origin, filesystem: filesystem).sameObject(as: origin.identity)) == true
-            guard item.manifest.first?.path == ".",
-                  item.manifest.first?.kind == "directory" || (item.manifest.first?.kind == "file" && item.manifest.count == 1) ||
-                    (item.uninstallOrigin?.kind == .shortcut && item.manifest.first?.kind == "symlink" && item.manifest.count == 1) else {
+            guard let root=item.manifest.first(where: { $0.path == "." }),
+                  root.kind == "directory" || (root.kind == "file" && item.manifest.count == 1) ||
+                    (item.uninstallOrigin?.kind == .shortcut && root.kind == "symlink" && item.manifest.count == 1) else {
                 throw ShouError("store_corrupt", "Receipt does not identify a complete workspace target.")
             }
             let original=try observe(item.originalPath, manifest: item.manifest, permitted: workspaceMatches, shortcutReceipt: item.uninstallOrigin?.kind == .shortcut)

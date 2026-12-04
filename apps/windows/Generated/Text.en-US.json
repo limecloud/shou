@@ -2269,6 +2269,11 @@
     "resource_id": "sa606f2b38bcac5d1db875cd3",
     "text": "Choose a folder or enter a relative pattern."
   },
+  "Choose a folder shown in the investigation results.": {
+    "format": "Choose a folder shown in the investigation results.",
+    "resource_id": "s6d6b3bef33f71b2e1ba578e3",
+    "text": "Choose a folder shown in the investigation results."
+  },
   "Choose a local folder without links.": {
     "format": "Choose a local folder without links.",
     "resource_id": "s2f717d142d2bc7c9b827bd71",
@@ -2554,6 +2559,11 @@
     "resource_id": "s9f1b237b5dc314edb0dafba4",
     "text": "Cleanup"
   },
+  "Cleanup Candidates": {
+    "format": "Cleanup Candidates",
+    "resource_id": "s2dd32ccc32e7795c039a44b6",
+    "text": "Cleanup Candidates"
+  },
   "Cleanup Category": {
     "format": "Cleanup Category",
     "resource_id": "s1f753a955ed9febca85f2517",
@@ -2774,6 +2784,11 @@
     "resource_id": "s510a29956f6c7117ad80f3c3",
     "text": "Close the browser first. Cleaning permanently deletes selected database records. It does not move them to Trash or provide restore. No sources are selected automatically."
   },
+  "Cloud folders stay online. The scan measures local storage.": {
+    "format": "Cloud folders stay online. The scan measures local storage.",
+    "resource_id": "s797d5f1d5e94e6e711b02c1f",
+    "text": "Cloud folders stay online. The scan measures local storage."
+  },
   "Cloud-only content was not downloaded.": {
     "format": "Cloud-only content was not downloaded.",
     "resource_id": "s90088b66a535022f7bfa1585",
@@ -2908,6 +2923,11 @@
     "format": "Complete",
     "resource_id": "s143b270a32602d412babf272",
     "text": "Complete"
+  },
+  "Complete This Scan": {
+    "format": "Complete This Scan",
+    "resource_id": "seca6eb1613a819f05954de68",
+    "text": "Complete This Scan"
   },
   "Completed": {
     "format": "Completed",
@@ -3189,10 +3209,20 @@
     "resource_id": "scbd6c77d55833c2da3972694",
     "text": "Continue Scanning This Directory"
   },
+  "Continue to Cleanup": {
+    "format": "Continue to Cleanup",
+    "resource_id": "s37b800e654f16f785efcb699",
+    "text": "Continue to Cleanup"
+  },
   "Continue with Accessible Folders": {
     "format": "Use Accessible Folders",
     "resource_id": "sd98727e06ab1bda874028e7f",
     "text": "Use Accessible Folders"
+  },
+  "Continuing also saves this rule for future scans.": {
+    "format": "Continuing also saves this rule for future scans.",
+    "resource_id": "s1953d4224c690760e949d1b7",
+    "text": "Continuing also saves this rule for future scans."
   },
   "Cookies": {
     "format": "Cookies",
@@ -3979,10 +4009,20 @@
     "resource_id": "sf0f09afa19d76623d92f7967",
     "text": "Containers"
   },
+  "Docker could not verify": {
+    "format": "Docker could not verify",
+    "resource_id": "s35654b5c1aa9b284750a734d",
+    "text": "Docker could not verify"
+  },
   "Docker images": {
     "format": "Images",
     "resource_id": "s46fb7f26123ea1d270096763",
     "text": "Images"
+  },
+  "Docker is slow to respond. Check that the selected environment is running, then check again.": {
+    "format": "Docker is slow to respond. Check that the selected environment is running, then check again.",
+    "resource_id": "s1281c901f48bbb9ba4fb71f5",
+    "text": "Docker is slow to respond. Check that the selected environment is running, then check again."
   },
   "Docker storage": {
     "format": "Docker storage",
@@ -4494,6 +4534,11 @@
     "resource_id": "s0a0f2a034581c809141b62e9",
     "text": "Final Cut Pro caches"
   },
+  "Find Cleanup Candidates": {
+    "format": "Find Cleanup Candidates",
+    "resource_id": "sef3d590938e256e5ce326faf",
+    "text": "Find Cleanup Candidates"
+  },
   "Find Scan Locations": {
     "format": "Find Scan Locations",
     "resource_id": "s325f60fbc7ed91c5413fee95",
@@ -4628,6 +4673,11 @@
     "format": "Folder relative to workspace",
     "resource_id": "sacbd23e4e0768fb400106840",
     "text": "Folder relative to workspace"
+  },
+  "Folders to Investigate Next": {
+    "format": "Folders to Investigate Next",
+    "resource_id": "sca147a48c9e067b01e0e7b6c",
+    "text": "Folders to Investigate Next"
   },
   "Follow System": {
     "format": "Follow System",
@@ -5569,6 +5619,11 @@
     "resource_id": "s7fdbbeacf3b17e3ca47672d0",
     "text": "Investigate with AI…"
   },
+  "Investigation Details": {
+    "format": "Investigation Details",
+    "resource_id": "s7b08efad6e7bd6835869c6f0",
+    "text": "Investigation Details"
+  },
   "Investigation Folder": {
     "format": "Investigation Folder",
     "resource_id": "s241cf44fc26c8e73844551ae",
@@ -5578,6 +5633,11 @@
     "format": "Investigation Goal",
     "resource_id": "s0b708ffc706ef9a11e0bf066",
     "text": "Investigation Goal"
+  },
+  "Investigation Options": {
+    "format": "Investigation Options",
+    "resource_id": "s2ad8d98458f243b51ee65794",
+    "text": "Investigation Options"
   },
   "Investigation Scope": {
     "format": "Investigation Scope",
@@ -6299,6 +6359,11 @@
     "resource_id": "s7e7a85743f6fd318eaf55eac",
     "text": "Measure Folder"
   },
+  "Measure This Folder Again": {
+    "format": "Measure This Folder Again",
+    "resource_id": "se2ac7b96c3f62168d1ec6d09",
+    "text": "Measure This Folder Again"
+  },
   "Measure the whole workspace": {
     "format": "Measure the whole workspace",
     "resource_id": "sb9f7894e61b3a9472162036a",
@@ -6783,6 +6848,11 @@
     "format": "No cleanup history yet.",
     "resource_id": "s790e6572f0666b8890117a9f",
     "text": "No cleanup history yet."
+  },
+  "No cleanup rules to review for this folder.": {
+    "format": "No cleanup rules to review for this folder.",
+    "resource_id": "s5b6406c70de1bd76a308ed41",
+    "text": "No cleanup rules to review for this folder."
   },
   "No compatible installer is available for this installation scope.": {
     "format": "No compatible installer is available for this installation scope.",
@@ -8929,6 +8999,11 @@
     "resource_id": "seea2121667d215548b458846",
     "text": "Refresh Versions"
   },
+  "Refresh the scan before reviewing cleanup.": {
+    "format": "Refresh the scan before reviewing cleanup.",
+    "resource_id": "sfe71727dbe7fabff695a4a72",
+    "text": "Refresh the scan before reviewing cleanup."
+  },
   "Refresh to update extension totals after cleanup.": {
     "format": "Refresh to update extension totals after cleanup.",
     "resource_id": "s3ba982748cfdb0a88e1c39d3",
@@ -10729,6 +10804,11 @@
     "resource_id": "s30204c7ee74c450d243517be",
     "text": "Sends relative folder names, sizes and your answers to the selected service. File contents and absolute home paths are excluded. Results are saved locally."
   },
+  "Sends relative names, sizes and your answers. File contents stay on this Mac.": {
+    "format": "Sends relative names, sizes and your answers. File contents stay on this Mac.",
+    "resource_id": "s51eecfc1f57b6bea8f3bfd73",
+    "text": "Sends relative names, sizes and your answers. File contents stay on this Mac."
+  },
   "Sequel Ace caches": {
     "format": "Sequel Ace caches",
     "resource_id": "s7e95cec31ec75459ae2c9088",
@@ -11249,6 +11329,11 @@
     "resource_id": "s4e697c9e7017cb346b5e2490",
     "text": "Some browser profiles could not be scanned. Accessible sources are shown below."
   },
+  "Some cloud folder contents are online only.": {
+    "format": "Some cloud folder contents are online only.",
+    "resource_id": "sc557115555539e159969cc7d",
+    "text": "Some cloud folder contents are online only."
+  },
   "Some developer tool locations could not be read.": {
     "format": "Some developer tool locations could not be read.",
     "resource_id": "s362b097405e84cadda000d91",
@@ -11263,6 +11348,11 @@
     "format": "Some files could not be permanently removed. Other eligible files were processed.",
     "resource_id": "sef0605936c6e72d11e4418e3",
     "text": "Some files could not be permanently removed. Other eligible files were processed."
+  },
+  "Some folders need disk access.": {
+    "format": "Some folders need disk access.",
+    "resource_id": "s4b5ebea9a07b91d5843da78e",
+    "text": "Some folders need disk access."
   },
   "Some history records or locations could not be verified.": {
     "format": "Some history records or locations could not be verified.",
@@ -11373,6 +11463,11 @@
     "format": "Some startup sources could not be read. The list may be incomplete.",
     "resource_id": "s0c2fec96d5cd6b04f183db30",
     "text": "Some startup sources could not be read. The list may be incomplete."
+  },
+  "Some storage could not be measured.": {
+    "format": "Some storage could not be measured.",
+    "resource_id": "see272672ecc51bbfea16c3a1",
+    "text": "Some storage could not be measured."
   },
   "Some tools could not be checked. Open the owning tool, then check again.": {
     "format": "Some tools could not be checked. Open the owning tool, then check again.",
@@ -12570,9 +12665,9 @@
     "text": "The output file already exists. Choose another filename; existing files were preserved."
   },
   "The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder.": {
-    "format": "The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder.",
+    "format": "The overview reached its 8-directory limit.",
     "resource_id": "s7b8e01467118d54894fccfc2",
-    "text": "The overview reached its 8-directory limit. Review the findings, then investigate a specific child folder."
+    "text": "The overview reached its 8-directory limit."
   },
   "The owner or leftover scope changed. Scan again.": {
     "format": "The owner or leftover scope changed. Scan again.",
@@ -12998,6 +13093,11 @@
     "format": "This cannot be undone through Shou. Each source commits separately; a failure may leave a partial result. Cloud-synced copies and other browser data remain outside this scope.",
     "resource_id": "s4d1425b3d09b13997313b8a0",
     "text": "This cannot be undone through Shou. Each source commits separately; a failure may leave a partial result. Cloud-synced copies and other browser data remain outside this scope."
+  },
+  "This category is unavailable.": {
+    "format": "This category is unavailable.",
+    "resource_id": "se83ec4e9ed8638cde3537c74",
+    "text": "This category is unavailable."
   },
   "This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running.": {
     "format": "This changes only the task switch. Running instances are not stopped, and startup conditions may still prevent it from running.",

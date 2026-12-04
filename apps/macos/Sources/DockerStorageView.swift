@@ -71,10 +71,12 @@ struct DockerStorageView: View {
                 }
                 if loading { ProgressView(model.t("Checking Docker storage…")) }
                 if let scan {
-                    Text(scan.inventory.context.endpoint).font(ShouType.caption.monospaced()).foregroundStyle(ShouPalette.secondary).textSelection(.enabled)
-                    Text(model.t("Image sizes can share layers. Volumes may contain databases; unused does not mean disposable."))
-                        .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
                     if plan == nil {
+                        if let unavailable=scan.inventory.unavailableKinds, !unavailable.isEmpty {
+                            Label(model.t("Docker could not verify") + " " + unavailable.map(title).joined(separator: ", "),
+                                  systemImage: "exclamationmark.circle")
+                                .font(ShouType.caption).foregroundStyle(ShouPalette.warning)
+                        }
                         HStack {
                             Picker(model.t("Show"), selection: $category) {
                                 Text(model.t("All")).tag("all")
@@ -90,7 +92,11 @@ struct DockerStorageView: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             ForEach(plan?.objects ?? visibleObjects) { object in objectRow(object) }
-                            if (plan?.objects ?? visibleObjects).isEmpty { Text(model.t("No items in this category.")).font(ShouType.body).foregroundStyle(ShouPalette.secondary).padding(.vertical) }
+                            if (plan?.objects ?? visibleObjects).isEmpty {
+                                let unavailable=scan.inventory.unavailableKinds?.contains(where: { $0.rawValue == category }) == true
+                                Text(model.t(unavailable ? "This category is unavailable." : "No items in this category."))
+                                    .font(ShouType.body).foregroundStyle(ShouPalette.secondary).padding(.vertical)
+                            }
                         }
                     }.frame(maxHeight: .infinity)
                     if volumeSelected {
@@ -104,12 +110,6 @@ struct DockerStorageView: View {
                         Toggle(model.t(label), isOn: Binding(get: { reclaimDisk }, set: { diskReclamationChoice=$0 }))
                             .disabled(loading || plan != nil)
                             .accessibilityIdentifier("docker.reclaim-after-cleanup")
-                        Text(model.t("Colima VZ uses online TRIM to return unused blocks. The VM stays running; logical capacity stays unchanged."))
-                            .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
-                    } else {
-                        Text(model.t("This backend has no verified disk reclamation adapter. Containers and volumes are not stopped or removed to shrink a disk."))
-                            .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
-                        if let reason=scan.inventory.reclamationIssue { Text(model.diagnostic(reason)).font(ShouType.caption).foregroundStyle(ShouPalette.secondary) }
                     }
                     if let plan {
                         if plan.objects.contains(where: { $0.kind == .container }) {
@@ -128,7 +128,7 @@ struct DockerStorageView: View {
                 } else { Spacer() }
             }
             if let issue { Text(issue).font(ShouType.caption).foregroundStyle(ShouPalette.danger).textSelection(.enabled) }
-            Divider()
+            ShouDivider()
             HStack {
                 Button(model.t(executing ? "Stop" : "Done")) { if executing { model.cancel() } else { dismiss() } }
                     .keyboardShortcut(.cancelAction).disabled(executing && model.stopRequested)
@@ -153,7 +153,8 @@ struct DockerStorageView: View {
                     }
                 }
             }
-        }.font(ShouType.body).padding(24).frame(width: 740, height: 560)
+        }.font(ShouType.body).padding(24).frame(width: 740, height: 520)
+            .foregroundStyle(ShouPalette.text).background(ShouPalette.surface)
             .interactiveDismissDisabled(executing || loading)
             .task { load() }
             .onChange(of: selected) { _, _ in copiedRequest=false }
@@ -182,12 +183,11 @@ struct DockerStorageView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(objectName(object)).lineLimit(1).truncationMode(.middle)
                     Text(title(object.kind) + ", " + model.t(object.blockingReason ?? (object.state == "local" ? "No container references" : object.state))).font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
-                    if object.name != object.objectId || object.kind == .image { Text(object.objectId).font(ShouType.caption.monospaced()).foregroundStyle(ShouPalette.secondary).lineLimit(1).textSelection(.enabled) }
                 }
             }.toggleStyle(.checkbox).disabled(loading || plan != nil || object.blockingReason != nil)
             Spacer(minLength: 8)
             Text(object.bytes.map(model.bytes) ?? model.t("Not measured")).font(ShouType.caption).monospacedDigit().foregroundStyle(ShouPalette.secondary)
-        }.padding(.vertical, 8)
+        }.padding(.vertical, 8).help(object.objectId)
     }
     private func load() {
         guard !loading, !executing else { return }
@@ -205,7 +205,11 @@ struct DockerStorageView: View {
                 }
                 guard !context.isEmpty else { throw ShouError("tool_unavailable", model.t("No local Docker context found.")) }
                 scan=try await current.scan(context: context)
-            } catch { if !Task.isCancelled { issue=model.diagnostic(error.localizedDescription) } }
+            } catch {
+                if !Task.isCancelled {
+                    issue=model.t((error as? ShouError)?.code == "tool_timeout" ? "Docker is slow to respond. Check that the selected environment is running, then check again." : error.localizedDescription)
+                }
+            }
         }
     }
     private func copyRequest(_ scan: DockerStorageScan) {

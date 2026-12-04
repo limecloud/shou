@@ -5,6 +5,7 @@ import ShouCore
 struct PersonalRuleReviewView: View {
     var model: AppModel
     let record: RuleRecord
+    var fromInvestigation=false
     @Environment(\.dismiss) private var dismiss
     @State private var preview: ScanSnapshot?
     @State private var rows=[PersonalRulePreviewRow]()
@@ -14,18 +15,10 @@ struct PersonalRuleReviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label(record.rule.name, systemImage: "doc.text.magnifyingglass").font(ShouType.title.bold())
-            Text(record.id).font(ShouType.caption.monospaced()).foregroundStyle(ShouPalette.secondary).textSelection(.enabled)
-            Text(record.rule.description).font(ShouType.body)
-            Text(record.rule.risk.rebuildNote).font(ShouType.body).foregroundStyle(ShouPalette.secondary)
-            ForEach(record.rule.risk.limitations, id: \.self) { Text(model.t($0)).font(ShouType.caption).foregroundStyle(ShouPalette.secondary) }
-            DisclosureGroup(model.t("Scope & Retention")) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(record.rule.match.relativePatterns.joined(separator: "\n"))
-                    if !record.rule.exclude.relativePatterns.isEmpty {
-                        Text(model.t("Exclusions") + ": " + record.rule.exclude.relativePatterns.joined(separator: ", "))
-                    }
-                }.font(ShouType.caption.monospaced()).textSelection(.enabled)
+            Text(fromInvestigation ? model.t("Review Cleanup") : record.rule.name).font(ShouType.title)
+            if !fromInvestigation {
+                Text(record.id).font(ShouType.code).foregroundStyle(ShouPalette.secondary).textSelection(.enabled)
+                Text(record.rule.description).font(ShouType.body)
             }
             if loading {
                 ProgressView(model.status).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -42,7 +35,8 @@ struct PersonalRuleReviewView: View {
                 if preview.status != "complete" {
                     Text(model.t("Partial preview. Unreadable or time-limited locations are listed below; this is not full coverage.")).font(ShouType.caption).foregroundStyle(ShouPalette.warning)
                 }
-                List(rows.prefix(200)) { row in
+                List((fromInvestigation && rows.contains(where: { $0.status == "matched" }) ?
+                    rows.filter { $0.status == "matched" } : rows).prefix(200)) { row in
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text(row.path).lineLimit(1).truncationMode(.middle).help(row.path)
@@ -60,7 +54,19 @@ struct PersonalRuleReviewView: View {
                 }
             } else { Spacer() }
             if let issue { Text(model.diagnostic(issue)).font(ShouType.caption).foregroundStyle(ShouPalette.danger) }
-            Text(model.t("Only this rule will be enabled and scanned. Review the current files before confirming deletion. Other drafts keep their choices."))
+            DisclosureGroup(model.t("Scope & Retention")) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(record.rule.match.relativePatterns.joined(separator: "\n")).font(ShouType.code)
+                        if !record.rule.exclude.relativePatterns.isEmpty {
+                            Text(model.t("Exclusions") + " " + record.rule.exclude.relativePatterns.joined(separator: ", ")).font(ShouType.code)
+                        }
+                        Text(record.rule.risk.rebuildNote).font(ShouType.body).foregroundStyle(ShouPalette.secondary)
+                        ForEach(record.rule.risk.limitations, id: \.self) { Text(model.t($0)).font(ShouType.caption).foregroundStyle(ShouPalette.secondary) }
+                    }.frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
+                }.frame(maxHeight: 96)
+            }.font(ShouType.body)
+            Text(model.t(fromInvestigation ? "Continuing also saves this rule for future scans." : "Only this rule will be enabled and scanned. Review the current files before confirming deletion. Other drafts keep their choices."))
                 .font(ShouType.caption).foregroundStyle(ShouPalette.secondary)
             HStack {
                 Button(model.t("Preview Again")) { load() }.disabled(model.busy || loading)
@@ -68,13 +74,15 @@ struct PersonalRuleReviewView: View {
                 Button(model.t(loading ? "Stop" : "Keep Current Choice")) {
                     if loading { model.cancel() } else { dismiss() }
                 }.keyboardShortcut(.cancelAction)
-                Button(model.t("Enable & Scan This Rule")) {
+                Button(model.t(fromInvestigation ? "Continue to Cleanup" : "Enable & Scan This Rule")) {
                     guard let preview else { return }
                     model.enableAndScanRule(record, preview: preview); dismiss()
-                }.buttonStyle(.borderedProminent).disabled(preview == nil || benefits == nil || loading || model.busy)
+                }.buttonStyle(.borderedProminent)
+                    .disabled(preview == nil || benefits == nil || loading || model.busy ||
+                              (fromInvestigation && !rows.contains(where: { $0.status == "matched" })))
                     .accessibilityIdentifier("rules.review.enable-scan")
             }
-        }.padding(24).frame(width: 760, height: 520)
+        }.padding(24).frame(width: 760, height: 520).font(ShouType.body).tint(ShouPalette.accent)
             .task { load() }
             .interactiveDismissDisabled(loading)
             .onDisappear { if loading { model.cancel() } }

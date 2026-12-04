@@ -91,7 +91,7 @@ Use **AI Investigation** for the built-in feature, with concrete **Investigate T
 | Smart Cleanup empty state | Investigate a Folder with AI… | Native folder picker; local measurement followed by explicit network start | Implemented; contextual UI acceptance tracked separately |
 | Smart Cleanup results | Investigate Other Usage…; folder context action | Exact folder, no automatic home expansion; sparse cleanup scans are not full indexes | Implemented; contextual UI acceptance tracked separately |
 | Space Analysis empty state | Scan before AI investigation | Folder/measurement flow without an unusable Start Investigation action | Local scan guidance implemented |
-| Space Analysis results | Toolbar and folder/list/map actions | Current folder or exact child; browsing cannot change the running scope | Toolbar, directory and map menus implemented |
+| Space Analysis results | Find Cleanup Candidates and folder/list/map actions | The toolbar opens the inspector for the current folder or a single selected or focused folder | Implemented on macOS |
 | Large Files | Investigate Containing Folder | Parent of one file, explicitly reviewed in the launch panel | Implemented; contextual UI acceptance tracked separately |
 | Rules | Create Rules with AI… | Exact folder and retention requirements; new disabled drafts | Built-in and external actions implemented |
 | Personal-rule details | Review, preview, enable and scan | Show original investigation basis; changes create disabled versions without overwriting enabled versions | Individual preview and existing rule chain connected |
@@ -195,8 +195,8 @@ Use a resizable inspector with a stable title/close action, scope/connection/dis
 | Running | Stage, steps, evidence count and original connection | Stop; hide inspector without losing work |
 | Waiting | Focused question, options, free text and limits | Continue; Stop; explain missing answers |
 | Stopping | Requested stop and any system wait | Prevent duplicate continuation; preserve results |
-| Complete with suggestions | Summary/evidence/individual rules/Jev | Individual preview; new investigation |
-| Complete without suggestions | Retention reason, evidence gap and next diagnostic | Evidence; new investigation; return to browsing |
+| Cleanup candidates | Exact folder and saved size estimate | Review cleanup, see current matches and proceed to confirmation |
+| No cleanup candidates | Specific folders to investigate next, with evidence and usage in Details | Choose a folder and start a focused investigation |
 | Failed/limited/cancelled | Actual cause, partial findings, unresolved scope | Repair connection or new investigation; no success badge |
 | Stale | Scan/files changed | Rescan/investigate; block old previews |
 | Previewing | Actual local matching | Stop; retain disabled draft |

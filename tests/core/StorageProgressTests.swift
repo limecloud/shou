@@ -106,7 +106,7 @@ private struct GeneratedStorageFileSystem: PlatformFileSystem {
     let tree: TreeSnapshot
     var platform: String { "macos" }
     var supportsTrash: Bool { false }
-    func rootIdentity(_ path: String) throws -> FileEntry { tree.entries[0] }
+    func rootIdentity(_ path: String) throws -> FileEntry { try require(tree.entries.first(where: { $0.path == "." })) }
     func inspect(_ path: String, budget: ScanBudget, cancelled: @Sendable () -> Bool) throws -> TreeSnapshot { tree }
     func availableBytes(_ path: String) -> Int64? { nil }
     func isTrashLocation(_ path: String) -> Bool { false }
@@ -120,10 +120,12 @@ private func generatedStorageTree(_ fixture: Fixture, count: Int) throws -> Tree
     var entries=[root]
     for index in 1..<count {
         var entry=root
-        entry.path=String(format: "file-%08d", index); entry.kind="file"; entry.inode += UInt64(index)
+        entry.path=index == 1 ? "-before-root" : String(format: "file-%08d", index)
+        entry.kind="file"; entry.inode += UInt64(index)
         entry.logicalBytes=4096; entry.allocatedBytes=4096
         entries.append(entry)
     }
+    if entries.count > 1 { entries.swapAt(0, 1) }
     return TreeSnapshot(entries: entries, complete: false, issues: ["resource_limit"], caseSensitive: true)
 }
 

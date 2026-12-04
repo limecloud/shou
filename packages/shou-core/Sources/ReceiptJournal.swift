@@ -80,7 +80,7 @@ struct ReceiptJournal {
             } else if includeManifests {
                 guard let bytes=try store.read("history-manifests", id: reference.id), Digest.sha256(bytes) == reference.digest,
                       let entries=try? Codec.decode([FileEntry].self, from: bytes), entries.count == reference.count,
-                      entries.first?.path == "." else { throw corrupt() }
+                      entries.contains(where: { $0.path == "." }) else { throw corrupt() }
                 receipt.items[index].manifest=entries
             }
         }
