@@ -80,9 +80,12 @@ def verify_github_release(version, commit):
         raise ValueError(f"{tag} does not point to the tarballs' source commit")
 
 
-def registry_metadata(name):
+def registry_metadata(name, version=None):
+    path = quote(name, safe="@")
+    if version is not None:
+        path = f"{path}/{version}"
     try:
-        with urlopen(f"{REGISTRY}/{quote(name, safe='')}", timeout=20) as response:
+        with urlopen(f"{REGISTRY}/{path}", timeout=20) as response:
             return json.load(response)
     except HTTPError as error:
         if error.code != 404:
@@ -90,9 +93,8 @@ def registry_metadata(name):
         return {}
 
 
-def already_published(metadata, name, version, integrity):
-    existing = metadata.get("versions", {}).get(version)
-    if existing is None:
+def already_published(existing, name, version, integrity):
+    if not existing:
         return False
     if existing["dist"].get("integrity") != integrity:
         raise ValueError(f"{name}@{version} already exists with different bytes")
@@ -111,9 +113,8 @@ def main():
     pending = []
     for name in (*PLATFORMS, LAUNCHER):
         _, integrity = packages[name]
-        metadata = registry_metadata(name)
-        if not already_published(metadata, name, version, integrity):
-            latest = metadata.get("dist-tags", {}).get("latest")
+        if not already_published(registry_metadata(name, version), name, version, integrity):
+            latest = registry_metadata(name, "latest").get("version")
             if latest and version_key(latest) >= version_key(version):
                 raise ValueError(f"Publishing {name}@{version} would move latest backwards from {latest}")
             pending.append(name)
@@ -124,13 +125,13 @@ def main():
         if name in pending:
             subprocess.run(["npm", "publish", str(path.resolve()), "--access=public", "--tag=latest",
                             f"--registry={REGISTRY}", "--ignore-scripts"], check=True)
-        for attempt in range(12):
-            if already_published(registry_metadata(name), name, version, integrity):
-                break
-            if attempt < 11:
-                time.sleep(5)
-        else:
-            raise RuntimeError(f"The registry did not return verified metadata for {name}@{version}")
+        # npm can acknowledge a publish while the version is still being processed.
+        deadline = time.monotonic() + 8 * 60
+        while not already_published(registry_metadata(name, version), name, version, integrity):
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"{name}@{version} is still missing from the public registry. "
+                                   "Check npmjs processing before retrying this release.")
+            time.sleep(15)
         receipt["packages"][name] = {"integrity": integrity, "published_by_this_run": name in pending}
         print(f"Verified {name}@{version} {integrity}", flush=True)
     args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
