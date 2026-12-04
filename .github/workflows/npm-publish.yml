@@ -1,0 +1,101 @@
+name: Publish npm
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      release_run_id:
+        description: Successful Release workflow run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: npm-release
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHOU_RELEASE_RUN: ${{ inputs.release_run_id || github.event.workflow_run.id }}
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify successful public release run
+        run: |
+          [[ "$SHOU_RELEASE_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SHOU_RELEASE_RUN" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" \
+              '.head_repository.full_name == $repo and .path == ".github/workflows/release.yml" and .conclusion == "success"'
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$SHOU_RELEASE_RUN/jobs?per_page=100" |
+            jq -e 'any(.[].jobs[]; .name == "publish" and .conclusion == "success")'
+      - uses: actions/download-artifact@v4
+        with:
+          name: shou-npm-release
+          run-id: ${{ env.SHOU_RELEASE_RUN }}
+          github-token: ${{ github.token }}
+          path: npm-release
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
+      - name: Publish verified tarballs to npmjs
+        id: publish
+        run: |
+          python3 scripts/publish-npm.py npm-release/tarballs --receipt npm-verification.json
+          echo "version=$(jq -er .version npm-verification.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-publication
+          path: npm-verification.json
+          if-no-files-found: error
+          overwrite: true
+
+  installed:
+    needs: publish
+    name: Install from npmjs (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify registry install and npm exec
+        env:
+          SHOU_VERSION: ${{ needs.publish.outputs.version }}
+          SHOU_DATA_DIR: ${{ runner.temp }}/shou-records
+          npm_config_cache: ${{ runner.temp }}/shou-npm-cache
+        run: |
+          package="@limecloud/shou@$SHOU_VERSION"
+          prefix="$RUNNER_TEMP/shou-install"
+          npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org/ "$package"
+          "$prefix/node_modules/.bin/shou" capabilities --json |
+            jq -e --arg version "$SHOU_VERSION" '.ok and (.data.application_version | split("+")[0]) == $version'
+          "$prefix/node_modules/.bin/shou" rules schema --json | jq -e .ok
+          npm exec --yes --ignore-scripts --registry=https://registry.npmjs.org/ --package "$package" -- shou --version |
+            grep -F "shou $SHOU_VERSION ("

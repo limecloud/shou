@@ -105,4 +105,8 @@ npm owns CLI installation, upgrade and removal. Sparkle and Velopack own their r
 4. Publish and verify all platform packages referenced by the release before publishing the public package. Publish the public package only when all supported pairs resolve the exact version. Record registry integrity and native source revision in release receipts.
 5. Install the public package from the registry on each supported pair and verify the resulting command. Record results in the platform ledger. A successful macOS install does not establish Windows support.
 
-Publication requires the user's release instruction. Current macOS staging remains documented in [packages/shou-npm](../../packages/shou-npm/README.md); desktop publication is described in [Releases](releasing.md).
+`Publish npm` runs after `Release` successfully publishes the GitHub release. It reads the original run's `shou-npm-release` artifact, verifies the tag, source commit, and package integrity, then publishes both macOS packages before the launcher. The workflow saves an `npm-publication` receipt and installs from npmjs on both ARM64 and Intel macOS. To publish packages for an existing release, run `Publish npm` from `main` with the original successful release's Actions run ID. Existing versions with matching integrity can be reused.
+
+Configure each of the three packages on npmjs with a GitHub Actions Trusted Publisher for `limecloud/shou`, `npm-publish.yml`, and the `npm-release` environment. Enable direct publishing. The GitHub `npm-release` environment is restricted to `main`, and the publishing job uses OIDC.
+
+Publication requires the user's release instruction. Current macOS staging remains documented in [packages/shou-npm](../../packages/shou-npm/README.md). Desktop publication is described in [Releases](releasing.md).

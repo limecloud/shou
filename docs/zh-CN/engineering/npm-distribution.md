@@ -105,4 +105,8 @@ npm 管理 CLI 的安装、升级与移除；Sparkle、Velopack 分别管理对�
 4. 先发布并核验本次版本引用的所有平台子包，再发布公开包。全部支持组合可解析到精确版本后才发布公开包，发布回执记录 registry 完整性和原生源提交。
 5. 在各支持组合从 registry 安装公开包并验证命令，将结果登记到平台对齐表。macOS 安装成功不能作为 Windows 支持证据。
 
+`Publish npm` 在 `Release` 成功公开 GitHub Release 后运行。它读取原运行的 `shou-npm-release` 附件，核对标签、源码提交和包摘要，依次发布两个 macOS 平台包及主包。流水线保存 `npm-publication` 回执，并在 ARM64 和 Intel macOS 上从 npmjs 安装验证。回补已有版本时，在 `main` 手动运行 `Publish npm`，输入原成功发布的 Actions 运行 ID。已存在且完整性一致的版本可继续复用。
+
+三个包在 npmjs 的设置中分别使用 GitHub Actions Trusted Publisher，绑定 `limecloud/shou`、`npm-publish.yml` 和 `npm-release` 环境，启用直接发布。GitHub 的 `npm-release` 环境限制为 `main`，发布任务使用 OIDC。
+
 发布需有用户明确的发布指令。当前 macOS 打包见 [packages/shou-npm](../../../packages/shou-npm/README.md)，桌面发布见[发布规范](releasing.md)。
