@@ -63,6 +63,6 @@ Windows 的设置入口由用户点击后才请求固定官方 GitHub 最新稳�
 
 Windows 的逐项范围与缺口以 [SYNC.md](../../../SYNC.md) 和[Windows 实施阶段](windows-native-plan.md#实施阶段)为准。Windows 11 的 x64、ARM64 各自需要真实运行、受控生成夹具、WinUI、签名、干净安装及更新证据；仅 Mac 测试和交叉构建不能证明完整原生支持；便携预览仅公开已验证的构建与明确受限能力。未完成的能力在文档与机器能力发现中准确标明，不能通过版本号宣称支持。
 
-发布流水线分别在 Apple Silicon 和 Intel 构建、检查签名并离线安装本架构 npm 平台包；通过后组装仅引用这两个精确版本的主包，生成 `shou-npm-release` 构建附件。npm 发布使用该附件的已验证 tarball，先发布两个平台包，再发布主包；GitHub 令牌不授予 npm 发布权限，npm 账号认证单独完成。
+发布流水线分别在 Apple Silicon 和 Intel 构建、检查签名并离线安装本架构 npm 平台包。通过后组装仅引用这两个精确版本的主包，生成 `shou-npm-release` 构建附件。GitHub Release 公开后，`Publish npm` 通过 npm 可信发布（OIDC）先发布两个平台包，再发布主包，并在两个架构上验收从 npmjs 安装。
 
 发布前对齐原生版本、源码状态、文档与更新元数据，完成原生签名后重新计算最终文件哈希。按 [npm 分发规范](npm-distribution.md#发布与验收)先发布经过验收的精确版本平台包，再发布主包，核验 registry 安装、`npx`、版本与能力。GitHub Release 使用同一版本的已验证原生产物。桌面更新与 npm 安装继续各自管理生命周期，发布后记录标签、registry integrity、产物哈希及实际验收结果。

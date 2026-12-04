@@ -1,5 +1,9 @@
 # Platform synchronization / 跨端对齐
 
+## v0.27.0 npm publication / npm 发布
+
+The npm `latest` tag points to `0.27.0` for `@limecloud/shou` and its macOS ARM64 and x64 dependencies. All three registry tarballs match the release artifact bytes and carry GitHub Actions provenance. Both macOS architectures passed registry installation, `npm exec`, capability discovery and rule schema checks. Windows distributes the CLI through the GitHub portable previews for this version. / 三个 macOS npm 包的 `latest` 均为 `0.27.0`，公开下载与原发布产物一致，均附 GitHub Actions 来源证明。两种 macOS 架构通过 registry 安装、`npm exec`、能力发现和规则 Schema 检查。Windows 本版 CLI 通过 GitHub 便携预览分发。[npm 发布与安装验收](https://github.com/limecloud/shou/actions/runs/47262623986)
+
 ## v0.27.0 Windows release review / Windows 发布复核
 
 The `v0.24.0`, `v0.24.1`, `v0.25.0` and `v0.26.0` releases each shipped matching Windows x64 and ARM64 preview archives. In `v0.26.0`, the same-commit native Windows suite ran independently of the release. Starting with `v0.27.0`, publication waits for the reusable native Windows workflow on the release commit. It tests x64 and ARM64, verifies the ARM64 archives on an ARM64 runner and checks the published Windows filenames against the release version / 上四个版本的 Windows 预览包版本号与标签一致。v0.26.0 的同源 Windows 原生检查独立运行。v0.27.0 起，发布等待本次提交的双架构验收。
